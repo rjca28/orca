@@ -1,868 +1,457 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ORCA CUP 2026 — Análise FPN</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de recordes pessoais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
 <style>
-  :root {
-    --navy: #042C53;
-    --blue: #185FA5;
-    --mid: #378ADD;
-    --light: #A8CCEE;
-    --accent: #F0A500;
-    --green: #2ECC71;
-    --red: #E74C3C;
-    --bg: #050F1C;
-    --card: #0A1A2E;
-    --card2: #0D2040;
-    --border: rgba(55,138,221,0.18);
-    --text: #E8F0FA;
-    --muted: #7FA8CC;
-  }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-weight: 400;
-    min-height: 100vh;
-  }
-
-  /* HEADER */
-  header {
-    background: linear-gradient(135deg, var(--navy) 0%, #071E3D 60%, #0A2A50 100%);
-    border-bottom: 2px solid var(--mid);
-    padding: 32px 40px 28px;
-    position: relative;
-    overflow: hidden;
-  }
-  header::before {
-    content: '';
-    position: absolute;
-    top: -60px; right: -60px;
-    width: 320px; height: 320px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(55,138,221,0.12) 0%, transparent 70%);
-  }
-  .header-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-  .header-badge {
-    background: var(--accent);
-    color: #000;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 2px;
-    display: inline-block;
-    margin-bottom: 10px;
-  }
-  header h1 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: clamp(28px, 4vw, 48px);
-    letter-spacing: 1px;
-    line-height: 1.05;
-    color: #fff;
-  }
-  header h1 span { color: var(--mid); }
-  .header-meta {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 8px;
-    letter-spacing: 0.5px;
-  }
-  .header-kpis {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    align-items: flex-end;
-  }
-  .hkpi {
-    text-align: center;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 20px;
-    min-width: 90px;
-  }
-  .hkpi-val {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 28px;
-    color: var(--accent);
-    line-height: 1;
-  }
-  .hkpi-lbl {
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 4px;
-  }
-
-  /* LAYOUT */
-  main { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
-  section { margin-bottom: 40px; }
-  .section-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--mid);
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-title::before {
-    content: '';
-    display: inline-block;
-    width: 4px; height: 14px;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-
-  /* CARDS GRID */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 16px;
-  }
-  .kpi-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px 18px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color .2s;
-  }
-  .kpi-card:hover { border-color: var(--mid); }
-  .kpi-card::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 3px;
-    border-radius: 0 0 10px 10px;
-  }
-  .kpi-card.gold::after { background: var(--accent); }
-  .kpi-card.blue::after { background: var(--mid); }
-  .kpi-card.green::after { background: var(--green); }
-  .kpi-card.red::after { background: var(--red); }
-  .kpi-icon { font-size: 20px; margin-bottom: 8px; }
-  .kpi-val {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 36px;
-    line-height: 1;
-  }
-  .kpi-card.gold .kpi-val { color: var(--accent); }
-  .kpi-card.blue .kpi-val { color: var(--mid); }
-  .kpi-card.green .kpi-val { color: var(--green); }
-  .kpi-card.red .kpi-val { color: #F39C12; }
-  .kpi-lbl {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 6px;
-    line-height: 1.3;
-  }
-  .kpi-sub {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-
-  /* OBJETIVOS */
-  .obj-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-  }
-  .obj-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-  }
-  .obj-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
-  .obj-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #fff;
-  }
-  .obj-detail { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .obj-result {
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: 6px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    display: inline-block;
-  }
-  .obj-result.hit { background: rgba(46,204,113,0.15); color: var(--green); }
-  .obj-result.miss { background: rgba(231,76,60,0.15); color: var(--red); }
-  .obj-result.over { background: rgba(240,165,0,0.15); color: var(--accent); }
-
-  /* PÓDIOS */
-  .podium-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 20px;
-  }
-  .podium-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px 16px;
-    text-align: center;
-  }
-  .podium-medal { font-size: 30px; margin-bottom: 8px; }
-  .podium-count {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 44px;
-    line-height: 1;
-  }
-  .podium-card.p1 .podium-count { color: #FFD700; }
-  .podium-card.p2 .podium-count { color: #C0C0C0; }
-  .podium-card.p3 .podium-count { color: #CD7F32; }
-  .podium-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
-
-  /* ATLETAS TOP - tabela */
-  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  thead tr { background: var(--navy); }
-  thead th {
-    padding: 10px 14px;
-    text-align: left;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--light);
-    white-space: nowrap;
-  }
-  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
-  tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: rgba(55,138,221,0.06); }
-  tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
-  tbody tr:nth-child(even):hover { background: rgba(55,138,221,0.08); }
-  td { padding: 9px 14px; color: var(--text); }
-  td.name { font-weight: 600; color: #fff; }
-  td.event { color: var(--light); font-size: 12px; }
-  td.rank { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; text-align: center; }
-  td.rank.r1 { color: #FFD700; }
-  td.rank.r2 { color: #C0C0C0; }
-  td.rank.r3 { color: #CD7F32; }
-  td.time { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; color: var(--mid); }
-  td.pct { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; text-align: center; }
-  td.pct.good { color: var(--green); }
-  td.pct.ok { color: var(--accent); }
-  td.pct.bad { color: var(--red); }
-  .badge-sel {
-    display: inline-block;
-    font-size: 9px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 2px 6px;
-    border-radius: 3px;
-    margin-left: 6px;
-  }
-  .badge-jun { background: rgba(240,165,0,0.2); color: var(--accent); }
-  .badge-jov { background: rgba(55,138,221,0.2); color: var(--mid); }
-  .badge-rn { background: rgba(46,204,113,0.2); color: var(--green); font-size: 8px; }
-  .badge-par { background: rgba(168,204,238,0.15); color: var(--light); font-size: 8px; }
-
-  /* BAR CHART pura CSS */
-  .bar-section { margin-bottom: 24px; }
-  .bar-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  .bar-name {
-    width: 160px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #fff;
-    flex-shrink: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .bar-track {
-    flex: 1;
-    height: 22px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 4px;
-    position: relative;
-    overflow: hidden;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 8px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    color: #fff;
-    transition: width 0.6s ease;
-  }
-  .bar-fill.gold { background: linear-gradient(90deg, #B8860B, #FFD700); }
-  .bar-fill.blue { background: linear-gradient(90deg, #185FA5, #378ADD); }
-  .bar-fill.teal { background: linear-gradient(90deg, #1A7A6E, #2ECC71); }
-  .bar-fill.orange { background: linear-gradient(90deg, #C0392B, #F39C12); }
-  .bar-count {
-    width: 36px;
-    text-align: right;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 18px;
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-
-  /* PAR */
-  .par-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  .par-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
-  }
-  .par-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-  .par-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 18px;
-    letter-spacing: 1px;
-  }
-  .par-count {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 32px;
-    color: var(--accent);
-  }
-  .par-item {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 7px 0;
-    border-bottom: 1px solid rgba(55,138,221,0.08);
-    font-size: 13px;
-  }
-  .par-item:last-child { border-bottom: none; }
-  .par-athlete { font-weight: 600; color: #fff; }
-  .par-events { color: var(--muted); font-size: 12px; }
-  .par-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--mid);
-    flex-shrink: 0;
-    margin-top: 5px;
-  }
-  .par-dot.gold { background: var(--accent); }
-
-  /* RENDIMENTO */
-  .rend-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .rend-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px;
-    text-align: center;
-  }
-  .rend-val {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 38px;
-    color: var(--green);
-  }
-  .rend-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
-  .rend-bar-wrap { margin-top: 10px; }
-  .rend-bar-track { height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; margin-top: 6px; }
-  .rend-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--mid)); }
-
-  /* CONCLUSÃO */
-  .conclusao-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  .conclusao-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
-  }
-  .conclusao-card h3 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--mid);
-    margin-bottom: 12px;
-  }
-  .point {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 13px;
-    color: var(--text);
-    line-height: 1.4;
-  }
-  .point-icon { flex-shrink: 0; }
-  .highlight-box {
-    background: linear-gradient(135deg, rgba(240,165,0,0.08), rgba(240,165,0,0.03));
-    border: 1px solid rgba(240,165,0,0.3);
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .highlight-icon { font-size: 32px; flex-shrink: 0; }
-  .highlight-text strong { color: var(--accent); font-size: 15px; font-weight: 700; display: block; margin-bottom: 4px; }
-  .highlight-text span { font-size: 12px; color: var(--muted); }
-
-  /* RN spotlight */
-  .rn-box {
-    background: linear-gradient(135deg, rgba(46,204,113,0.1), rgba(46,204,113,0.03));
-    border: 1px solid rgba(46,204,113,0.4);
-    border-radius: 10px;
-    padding: 20px 24px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 20px;
-  }
-  .rn-trophy { font-size: 40px; }
-  .rn-title {
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--green);
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .rn-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 22px;
-    font-weight: 800;
-    color: #fff;
-  }
-  .rn-detail { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .rn-time {
-    margin-left: auto;
-    text-align: center;
-  }
-  .rn-time-val {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 36px;
-    color: var(--green);
-    line-height: 1;
-  }
-  .rn-time-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
-
-  footer {
-    background: var(--navy);
-    border-top: 1px solid var(--border);
-    text-align: center;
-    padding: 20px;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-  }
-
-  @media (max-width: 768px) {
-    main { padding: 20px; }
-    header { padding: 20px; }
-    .par-grid, .conclusao-grid, .rend-grid, .podium-row { grid-template-columns: 1fr; }
-    .bar-name { width: 110px; }
-    .rn-time { display: none; }
-  }
+/* VOICE: painel de trabalho do Diretor Técnico — direto, denso, sem enfeites; a conclusão primeiro.
+   IDEA: a piscina de competição — o placar de cronometragem e a linha do fundo que acaba em «T» na parede.
+   PICTURE: a curva de progressão da prova escolhida, com o tempo a melhorar para cima e os mínimos como raias.
+   COLOUR and TYPE: tinta das linhas (navy), água (blue), amarelo das cordas (gold) só para sinalizar; Archivo, larguras variáveis.
+   LAYOUT: faixa-placar no topo, filtros colados, evolução + radar, depois os cartões por prova e a tabela dos mínimos. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F6F7,#0A1628);--panel:light-dark(#FFFFFF,#102340);--ink:light-dark(#16263B,#E7EEF6);--mut:light-dark(#566678,#A3B5C8);
+--line:light-dark(#D7E1E6,#24406A);--navy:light-dark(#0F2341,#071327);--blue:light-dark(#0A6F95,#5EC4E6);--gold:#F2B705;--goldt:light-dark(#8F5B00,#F2C94C);
+--pool:light-dark(#E3F2F6,#16345A);--ok:light-dark(#1B7A4A,#6FD39A);--bad:light-dark(#C9302C,#FF8F86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Archivo','Segoe UI',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,16px)}
+/* faixa-placar */
+.top{background:var(--navy);color:#fff;padding:22px 0 0}
+.who{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.app{font-size:13px;color:#A9BDD2;margin:0 0 4px}
+h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.02;font-weight:800;font-stretch:68%;letter-spacing:-.01em;text-wrap:balance}
+.finding{margin:6px 0 0;color:#D3E0EE;font-size:16px;max-width:70ch}
+.finding b{color:#fff}
+.pick{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pick label{font-size:13px;color:#A9BDD2}
+.pick select{background:#fff;color:#0F2341;border:0;border-radius:999px;padding:10px 40px 10px 16px;min-height:44px;font-size:16px;font-weight:600}
+.src{font-size:13px;color:#A9BDD2}.src b{color:#fff;font-weight:600}.src .old{color:var(--gold)}
+.lane{position:relative;height:4px;background:#fff;margin:18px 0 0;transform-origin:left;animation:lane .8s cubic-bezier(.2,.75,.25,1) both}
+.lane::after{content:'';position:absolute;right:0;top:-7px;width:4px;height:18px;background:#fff}
+@keyframes lane{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.lane{animation:none}}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0}
+.k{padding:14px 16px 18px;box-shadow:inset 1px 0 0 rgba(255,255,255,.12)}
+.k:first-child{box-shadow:none;padding-left:0}
+.k .l{font-size:13px;color:#A9BDD2}
+.k .v{font-size:clamp(30px,3.4vw,42px);line-height:1.02;font-weight:700;font-stretch:64%;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap}
+.k .s{font-size:13px;color:#C3D2E2;margin-top:2px}
+/* filtros */
+.filters{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.frow{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 0}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg>span{font-size:13px;color:var(--mut);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer;font-weight:600;font-stretch:92%}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#071327}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#071327}}
+.filters select{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:36px;padding:0 10px;font-size:15px}
+/* blocos */
+main{padding:22px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:18px 20px}
+h2{margin:0;font-size:20px;line-height:1.15;font-weight:750;font-stretch:80%}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.fig{position:relative;height:380px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.sm{height:340px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px);height:2px}
+.detail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 18px}
+.detail .dl{font-size:12.5px;color:var(--mut)}.detail .dv{font-weight:600}
+.detail .wide{grid-column:1/-1}
+.top3{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.top3 li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.top3 b{font-variant-numeric:tabular-nums}
+/* cartões por prova */
+.sec{margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:12px 14px 12px;cursor:pointer;position:relative}
+.card:hover{border-color:var(--blue)}
+.card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--pool)}
+.card .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .ev{font-weight:750;font-stretch:82%;font-size:16px}
+.tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--pool);color:var(--ink);white-space:nowrap}
+.card[aria-pressed=true] .tag.pool{background:var(--panel)}
+.tag.rn{background:var(--gold);color:#0F2341}
+.tag.a{background:var(--ok);color:#fff}.tag.b{background:var(--blue);color:#fff}.tag.gap{background:transparent;border:1px solid var(--line);color:var(--mut)}
+:root[data-theme=dark] .tag.a,:root[data-theme=dark] .tag.b{color:#071327}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.a,:root:not([data-theme=light]) .tag.b{color:#071327}}
+.card .t{font-size:34px;line-height:1;font-weight:700;font-stretch:64%;font-variant-numeric:tabular-nums}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--navy)}
+:root[data-theme=dark] .meter i{background:var(--blue)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .meter i{background:var(--blue)}}
+.card .m{font-size:12.5px;color:var(--mut);line-height:1.35}
+.card .tags{display:flex;flex-wrap:wrap;gap:4px}
+.card svg{display:block;width:100%;height:34px}
+.card.dim{opacity:.55}
+/* tabela */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:650;font-stretch:86%;font-size:13px;padding:8px 10px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right}
+tbody tr:hover{background:var(--pool)}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+footer{font-size:13px;color:var(--mut);padding:8px 0 40px}
+footer p{margin:4px 0;max-width:110ch}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media (max-width:600px){.pick{align-items:stretch;width:100%}.k:first-child{padding-left:16px}.fig{height:320px}td,th{padding:6px 8px}}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="header-top">
-    <div>
-      <div class="header-badge">Relatório de Competição</div>
-      <h1>ORCA CUP <span>2026</span></h1>
-      <div class="header-meta">1–3 maio 2026 · Bratislava, Eslováquia &nbsp;|&nbsp; Federação Portuguesa de Natação &nbsp;|&nbsp; 26.ª edição</div>
+<header class="top">
+  <div class="wrap">
+    <div class="who">
+      <div>
+        <p class="app">FPN Resultados Internacionais · Análise de recordes pessoais</p>
+        <h1 id="name">A carregar…</h1>
+        <p class="finding" id="finding"></p>
+      </div>
+      <div class="pick">
+        <label for="ath">Nadador</label>
+        <select id="ath"></select>
+        <span class="src" id="src"></span>
+      </div>
     </div>
-    <div class="header-kpis">
-      <div class="hkpi"><div class="hkpi-val">22</div><div class="hkpi-lbl">Nadadores</div></div>
-      <div class="hkpi"><div class="hkpi-val">85</div><div class="hkpi-lbl">Provas</div></div>
-      <div class="hkpi"><div class="hkpi-val">47</div><div class="hkpi-lbl">Pódios</div></div>
-      <div class="hkpi"><div class="hkpi-val">1171</div><div class="hkpi-lbl">Atletas totais</div></div>
-    </div>
+    <div class="lane" aria-hidden="true"></div>
+    <div class="board" id="board" aria-live="polite"></div>
   </div>
 </header>
 
-<main>
+<nav class="filters" aria-label="Filtros">
+  <div class="wrap frow">
+    <div class="fg" role="group" aria-label="Estilo"><span>Estilo</span><span id="fStyle" class="fg"></span></div>
+    <div class="fg" role="group" aria-label="Piscina"><span>Piscina</span><span id="fPool" class="fg"></span></div>
+    <div class="fg"><label for="fPer"><span class="note" style="margin:0">Período</span></label><select id="fPer"></select></div>
+    <div class="fg"><label for="fStd"><span class="note" style="margin:0">Mínimos</span></label><select id="fStd"></select></div>
+  </div>
+</nav>
 
-  <!-- KPIs GLOBAIS -->
-  <section>
-    <div class="section-title">Resultados Globais</div>
-    <div class="kpi-grid">
-      <div class="kpi-card gold">
-        <div class="kpi-icon">🏆</div>
-        <div class="kpi-val">47</div>
-        <div class="kpi-lbl">Pódios totais</div>
-        <div class="kpi-sub">🥇 20 · 🥈 15 · 🥉 12</div>
+<main class="wrap">
+  <div class="grid">
+    <section class="p" aria-labelledby="hProg">
+      <div class="ph">
+        <h2 id="hProg">Evolução</h2>
+        <label class="note" style="margin:0">Prova <select id="evSel" style="min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 8px"></select></label>
       </div>
-      <div class="kpi-card blue">
-        <div class="kpi-icon">🏊</div>
-        <div class="kpi-val">60</div>
-        <div class="kpi-lbl">Presenças em finais</div>
-        <div class="kpi-sub">+ 12 séries rápidas</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-icon">⚡</div>
-        <div class="kpi-val">30</div>
-        <div class="kpi-lbl">Recordes pessoais</div>
-        <div class="kpi-sub">Elim. + finais</div>
-      </div>
-      <div class="kpi-card red">
-        <div class="kpi-icon">🎯</div>
-        <div class="kpi-val">18</div>
-        <div class="kpi-lbl">Marcas PAR obtidas</div>
-        <div class="kpi-sub">JUN A: 5 · JOV A: 13</div>
-      </div>
-      <div class="kpi-card blue">
-        <div class="kpi-icon">📊</div>
-        <div class="kpi-val">98,34%</div>
-        <div class="kpi-lbl">Rendimento médio RP</div>
-        <div class="kpi-sub">97,41% elim. | 99,28% finais</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-icon">🌍</div>
-        <div class="kpi-val">1.º</div>
-        <div class="kpi-lbl">Torneio coletivo</div>
-        <div class="kpi-sub">Vitória geral entre países</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PÓDIOS -->
-  <section>
-    <div class="section-title">Pódios por Posição</div>
-    <div class="podium-row">
-      <div class="podium-card p1">
-        <div class="podium-medal">🥇</div>
-        <div class="podium-count">20</div>
-        <div class="podium-lbl">1.º Lugares</div>
-      </div>
-      <div class="podium-card p2">
-        <div class="podium-medal">🥈</div>
-        <div class="podium-count">15</div>
-        <div class="podium-lbl">2.º Lugares</div>
-      </div>
-      <div class="podium-card p3">
-        <div class="podium-medal">🥉</div>
-        <div class="podium-count">12</div>
-        <div class="podium-lbl">3.º Lugares</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- OBJETIVOS -->
-  <section>
-    <div class="section-title">Objetivos vs. Resultados</div>
-    <div class="obj-grid">
-      <div class="obj-card">
-        <div class="obj-icon">🏁</div>
-        <div>
-          <div class="obj-title">Finais</div>
-          <div class="obj-detail">Objetivo: 75% (43 finais)</div>
-          <div class="obj-detail">Resultado: 60 finais + 12 Séries Rápidas</div>
-          <div class="obj-result over">✦ SUPERADO</div>
-        </div>
-      </div>
-      <div class="obj-card">
-        <div class="obj-icon">📈</div>
-        <div>
-          <div class="obj-title">Provas &gt;99% RP</div>
-          <div class="obj-detail">Objetivo: maioria das provas</div>
-          <div class="obj-detail">Médias: 97,41% elim. | 99,28% finais</div>
-          <div class="obj-result hit">✓ ATINGIDO nas finais</div>
-        </div>
-      </div>
-      <div class="obj-card">
-        <div class="obj-icon">⚡</div>
-        <div>
-          <div class="obj-title">N.º de RPs</div>
-          <div class="obj-detail">Objetivo: 36 recordes pessoais</div>
-          <div class="obj-detail">Resultado: 30 RPs</div>
-          <div class="obj-result miss">✗ NÃO ATINGIDO (–6)</div>
-        </div>
-      </div>
-      <div class="obj-card">
-        <div class="obj-icon">🏆</div>
-        <div>
-          <div class="obj-title">Pódios</div>
-          <div class="obj-detail">Objetivo: 4 Jovens + 6 Júniores = 10</div>
-          <div class="obj-detail">Resultado: 47 pódios totais</div>
-          <div class="obj-result over">✦ LARGAMENTE SUPERADO</div>
-        </div>
-      </div>
-      <div class="obj-card">
-        <div class="obj-icon">🎽</div>
-        <div>
-          <div class="obj-title">Recordes Nacionais</div>
-          <div class="obj-detail">Objetivo: 4 recordes nacionais</div>
-          <div class="obj-detail">Resultado: 1 recorde nacional</div>
-          <div class="obj-result miss">✗ NÃO ATINGIDO (–3)</div>
-        </div>
-      </div>
-      <div class="obj-card">
-        <div class="obj-icon">📋</div>
-        <div>
-          <div class="obj-title">Marcas PAR</div>
-          <div class="obj-detail">Objetivo: qualificação para competições</div>
-          <div class="obj-detail">Resultado: 18 marcas PAR (JUN A: 5, JOV A: 13)</div>
-          <div class="obj-result over">✦ MUITO POSITIVO</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- RECORDE NACIONAL -->
-  <section>
-    <div class="section-title">Recorde Nacional de Categoria</div>
-    <div class="rn-box">
-      <div class="rn-trophy">🏅</div>
-      <div>
-        <div class="rn-title">Recorde Nacional · Juvenil 16 anos</div>
-        <div class="rn-name">Rodolfo Júnior Alecrim</div>
-        <div class="rn-detail">50 Mariposa · Final · CNL</div>
-      </div>
-      <div class="rn-time">
-        <div class="rn-time-val">25,31</div>
-        <div class="rn-time-lbl">Novo recorde nacional</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TOP ATLETAS COM MAIS PÓDIOS -->
-  <section>
-    <div class="section-title">Atletas com mais pódios</div>
-    <div class="bar-section">
-      <!-- calculado manualmente a partir dos dados -->
-      <div class="bar-row"><span class="bar-name">Rodolfo Alecrim</span><div class="bar-track"><div class="bar-fill gold" style="width:100%">JOV · 6</div></div><span class="bar-count">6</span></div>
-      <div class="bar-row"><span class="bar-name">David Almeida</span><div class="bar-track"><div class="bar-fill gold" style="width:83%">JOV · 5</div></div><span class="bar-count">5</span></div>
-      <div class="bar-row"><span class="bar-name">Eva Coutinho</span><div class="bar-track"><div class="bar-fill blue" style="width:67%">JUN · 4</div></div><span class="bar-count">4</span></div>
-      <div class="bar-row"><span class="bar-name">Rafaela Mendes</span><div class="bar-track"><div class="bar-fill blue" style="width:67%">JUN · 4</div></div><span class="bar-count">4</span></div>
-      <div class="bar-row"><span class="bar-name">Miguel Reis Oliveira</span><div class="bar-track"><div class="bar-fill blue" style="width:67%">JUN · 4</div></div><span class="bar-count">4</span></div>
-      <div class="bar-row"><span class="bar-name">Carolina Taveira</span><div class="bar-track"><div class="bar-fill teal" style="width:67%">JOV · 4</div></div><span class="bar-count">4</span></div>
-      <div class="bar-row"><span class="bar-name">Ricardo F. Fernandes</span><div class="bar-track"><div class="bar-fill blue" style="width:50%">JUN · 3</div></div><span class="bar-count">3</span></div>
-      <div class="bar-row"><span class="bar-name">Francisco Pereira</span><div class="bar-track"><div class="bar-fill blue" style="width:50%">JUN · 3</div></div><span class="bar-count">3</span></div>
-      <div class="bar-row"><span class="bar-name">Maria Gomes Neves</span><div class="bar-track"><div class="bar-fill blue" style="width:50%">JUN · 3</div></div><span class="bar-count">3</span></div>
-      <div class="bar-row"><span class="bar-name">Leonor Cardeal</span><div class="bar-track"><div class="bar-fill teal" style="width:50%">JOV · 3</div></div><span class="bar-count">3</span></div>
-    </div>
-  </section>
-
-  <!-- TODAS AS FINAIS - TOP PERFORMANCES -->
-  <section>
-    <div class="section-title">Destaques em Finais — Primeiros e Segundos Lugares</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Atleta</th>
-            <th>Prova</th>
-            <th>Class.</th>
-            <th>Resultado</th>
-            <th>RP</th>
-            <th>% RP</th>
-            <th>Nota</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td class="name">Rodolfo Júnior Alecrim <span class="badge-sel badge-jov">JOV</span></td><td class="event">50 Mariposa</td><td class="rank r1">1.º</td><td class="time">00:25,31</td><td class="time">00:25,55</td><td class="pct good">100,95%</td><td><span class="badge-rn">RN JUV16</span></td></tr>
-          <tr><td class="name">Rodolfo Júnior Alecrim <span class="badge-sel badge-jov">JOV</span></td><td class="event">100 Livres</td><td class="rank r1">1.º</td><td class="time">00:52,40</td><td class="time">00:51,91</td><td class="pct ok">99,06%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">Rodolfo Júnior Alecrim <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Livres</td><td class="rank r1">1.º</td><td class="time">01:55,77</td><td class="time">01:56,03</td><td class="pct good">100,22%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">David Xavier Almeida <span class="badge-sel badge-jov">JOV</span></td><td class="event">50 Bruços</td><td class="rank r1">1.º</td><td class="time">00:29,85 elim.</td><td class="time">00:29,72</td><td class="pct good">99,56%</td><td>—</td></tr>
-          <tr><td class="name">David Xavier Almeida <span class="badge-sel badge-jov">JOV</span></td><td class="event">100 Bruços</td><td class="rank r1">1.º</td><td class="time">01:04,20</td><td class="time">01:05,25</td><td class="pct good">101,64%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">David Xavier Almeida <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Bruços</td><td class="rank r1">1.º</td><td class="time">02:20,80</td><td class="time">02:19,15</td><td class="pct ok">98,83%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">Eva Alexandra Coutinho <span class="badge-sel badge-jun">JUN</span></td><td class="event">50 Bruços</td><td class="rank r1">1.º</td><td class="time">00:33,19</td><td class="time">00:33,22</td><td class="pct good">100,09%</td><td>—</td></tr>
-          <tr><td class="name">Eva Alexandra Coutinho <span class="badge-sel badge-jun">JUN</span></td><td class="event">100 Livres</td><td class="rank r1">1.º</td><td class="time">00:58,63</td><td class="time">00:58,30</td><td class="pct good">99,44%</td><td>—</td></tr>
-          <tr><td class="name">Miguel Reis Oliveira <span class="badge-sel badge-jun">JUN</span></td><td class="event">100 Costas</td><td class="rank r1">1.º</td><td class="time">00:57,29</td><td class="time">00:56,02</td><td class="pct ok">97,78%</td><td>—</td></tr>
-          <tr><td class="name">Rafaela Ferreira Mendes <span class="badge-sel badge-jun">JUN</span></td><td class="event">100 Costas</td><td class="rank r1">1.º</td><td class="time">01:02,75</td><td class="time">01:03,03</td><td class="pct good">100,45%</td><td><span class="badge-par">PAR JUN A</span></td></tr>
-          <tr><td class="name">Rafaela Ferreira Mendes <span class="badge-sel badge-jun">JUN</span></td><td class="event">200 Costas</td><td class="rank r1">1.º</td><td class="time">02:15,77</td><td class="time">02:17,59</td><td class="pct good">101,34%</td><td><span class="badge-par">PAR JUN A</span></td></tr>
-          <tr><td class="name">Ricardo F. Fernandes <span class="badge-sel badge-jun">JUN</span></td><td class="event">200 Costas</td><td class="rank r1">1.º</td><td class="time">02:04,54</td><td class="time">02:04,34</td><td class="pct good">99,84%</td><td><span class="badge-par">PAR JUN A</span></td></tr>
-          <tr><td class="name">Ricardo F. Fernandes <span class="badge-sel badge-jun">JUN</span></td><td class="event">50 Costas</td><td class="rank r1">1.º elim.</td><td class="time">00:27,62</td><td class="time">00:27,69</td><td class="pct good">100,25%</td><td>—</td></tr>
-          <tr><td class="name">Leonor Nunes Cardeal <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Livres</td><td class="rank r1">1.º</td><td class="time">02:07,85</td><td class="time">02:09,31</td><td class="pct good">101,14%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">Sofia Hryhorivna Holub <span class="badge-sel badge-jov">JOV</span></td><td class="event">400 Livres</td><td class="rank r1">1.º</td><td class="time">04:28,19</td><td class="time">04:31,22</td><td class="pct good">101,13%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">Sofia Hryhorivna Holub <span class="badge-sel badge-jov">JOV</span></td><td class="event">800 Livres</td><td class="rank r1">1.º</td><td class="time">09:16,50</td><td class="time">09:31,27</td><td class="pct ok">102,65%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-          <tr><td class="name">Carolina Ratola Taveira <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Estilos</td><td class="rank r1">1.º</td><td class="time">02:26,04</td><td class="time">02:19,48</td><td class="pct ok">95,51%</td><td>—</td></tr>
-          <tr><td class="name">Camila Duarte Marcelo <span class="badge-sel badge-jov">JOV</span></td><td class="event">1500 Livres</td><td class="rank r1">1.º</td><td class="time">17:45,27</td><td class="time">17:47,70</td><td class="pct good">100,23%</td><td>—</td></tr>
-          <tr><td class="name">Renato Ferreira Mimoso <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Livres elim.</td><td class="rank r1">1.º</td><td class="time">01:56,62</td><td class="time">01:54,62</td><td class="pct ok">98,29%</td><td>—</td></tr>
-          <tr><td class="name">Francisco Pereira <span class="badge-sel badge-jun">JUN</span></td><td class="event">200 Livres</td><td class="rank r2">2.º</td><td class="time">01:54,19</td><td class="time">01:53,76</td><td class="pct good">99,62%</td><td>—</td></tr>
-          <tr><td class="name">Catarina Soares Araújo <span class="badge-sel badge-jun">JUN</span></td><td class="event">200 Estilos</td><td class="rank r2">2.º</td><td class="time">02:24,27</td><td class="time">02:20,78</td><td class="pct ok">97,58%</td><td>—</td></tr>
-          <tr><td class="name">Constança L. Azevedo <span class="badge-sel badge-jov">JOV</span></td><td class="event">200 Estilos</td><td class="rank r2">2.º</td><td class="time">02:30,25</td><td class="time">02:28,02</td><td class="pct good">98,52%</td><td>—</td></tr>
-          <tr><td class="name">Maria Gomes Neves <span class="badge-sel badge-jun">JUN</span></td><td class="event">200 Livres</td><td class="rank r1">1.º</td><td class="time">02:05,98</td><td class="time">02:06,78</td><td class="pct good">100,64%</td><td>—</td></tr>
-          <tr><td class="name">Frederica Vinhas Vieira <span class="badge-sel badge-jov">JOV</span></td><td class="event">50 Costas</td><td class="rank r2">2.º</td><td class="time">00:30,42</td><td class="time">00:30,35</td><td class="pct good">99,77%</td><td><span class="badge-par">PAR JOV A</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- RENDIMENTO -->
-  <section>
-    <div class="section-title">Rendimento Médio (% do Recorde Pessoal)</div>
-    <div class="rend-grid">
-      <div class="rend-card">
-        <div class="rend-val">98,34%</div>
-        <div class="rend-lbl">Rendimento global</div>
-        <div class="rend-bar-wrap">
-          <div style="font-size:11px; color:var(--muted); text-align:left; margin-top:8px;">Objetivo: ≥99% RP</div>
-          <div class="rend-bar-track"><div class="rend-bar-fill" style="width:98.34%"></div></div>
-        </div>
-      </div>
-      <div class="rend-card">
-        <div class="rend-val" style="color:var(--mid)">97,41%</div>
-        <div class="rend-lbl">Eliminatórias</div>
-        <div class="rend-bar-wrap">
-          <div style="font-size:11px; color:var(--muted); text-align:left; margin-top:8px;">Margem de melhoria identificada</div>
-          <div class="rend-bar-track"><div class="rend-bar-fill" style="width:97.41%; background: linear-gradient(90deg, var(--navy), var(--mid))"></div></div>
-        </div>
-      </div>
-      <div class="rend-card">
-        <div class="rend-val">99,28%</div>
-        <div class="rend-lbl">Finais</div>
-        <div class="rend-bar-wrap">
-          <div style="font-size:11px; color:var(--muted); text-align:left; margin-top:8px;">Excelente resposta competitiva</div>
-          <div class="rend-bar-track"><div class="rend-bar-fill" style="width:99.28%"></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="highlight-box">
-      <div class="highlight-icon">⚠️</div>
-      <div class="highlight-text">
-        <strong>Ponto de melhoria: rendimento nas eliminatórias</strong>
-        <span>A diferença de 1,87 pp entre eliminatórias (97,41%) e finais (99,28%) indica que nas próximas competições o nível nas eliminatórias tem que ser mais elevado para garantir acesso às fases decisivas.</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- MARCAS PAR -->
-  <section>
-    <div class="section-title">Marcas PAR Obtidas (18 no total)</div>
-    <div class="par-grid">
-      <div class="par-card">
-        <div class="par-header">
-          <div class="par-title" style="color:var(--accent)">PAR — JUN A</div>
-          <div class="par-count">5</div>
-        </div>
-        <div class="par-item"><div class="par-dot gold"></div><div><span class="par-athlete">Ricardo Fernandes</span> <span class="par-events">200 Costas</span></div></div>
-        <div class="par-item"><div class="par-dot gold"></div><div><span class="par-athlete">Rafaela Mendes</span> <span class="par-events">50, 100 e 200 Costas</span></div></div>
-        <div class="par-item"><div class="par-dot gold"></div><div><span class="par-athlete">Maria Gomes Neves</span> <span class="par-events">200 Costas</span></div></div>
-      </div>
-      <div class="par-card">
-        <div class="par-header">
-          <div class="par-title" style="color:var(--mid)">PAR — JOV A</div>
-          <div class="par-count">13</div>
-        </div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Rodolfo Alecrim</span> <span class="par-events">50, 100 e 200 Livres · 50 Mariposa</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">David Almeida</span> <span class="par-events">100 e 200 Bruços</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Sofia Holub</span> <span class="par-events">200 e 400 Livres</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Leonor Cardeal</span> <span class="par-events">200 e 400 Livres</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Carolina Taveira</span> <span class="par-events">200 Costas</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Matilde Carvalho</span> <span class="par-events">50 Costas</span></div></div>
-        <div class="par-item"><div class="par-dot"></div><div><span class="par-athlete">Frederica Vieira</span> <span class="par-events">50 Costas</span></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONCLUSÕES -->
-  <section>
-    <div class="section-title">Síntese e Conclusões</div>
-    <div class="conclusao-grid">
-      <div class="conclusao-card">
-        <h3>✅ Pontos Fortes</h3>
-        <div class="point"><span class="point-icon">🏆</span><span>47 pódios conquistados, muito acima das expectativas (objetivo: 10)</span></div>
-        <div class="point"><span class="point-icon">🏊</span><span>60 finais — superou o objetivo de 43 (75%); presença dominante nas séries rápidas</span></div>
-        <div class="point"><span class="point-icon">🌍</span><span>Vitória coletiva do torneio entre todos os países participantes</span></div>
-        <div class="point"><span class="point-icon">📋</span><span>18 marcas PAR obtidas (JUN A: 5 · JOV A: 13) — validação do trabalho de preparação</span></div>
-        <div class="point"><span class="point-icon">🎖️</span><span>1 recorde nacional — Rodolfo Alecrim · 50 Mariposa · Juv 16 anos (25,31)</span></div>
-        <div class="point"><span class="point-icon">📈</span><span>Rendimento global de 98,34% do RP, com destaque para 99,28% nas finais</span></div>
-        <div class="point"><span class="point-icon">⭐</span><span>Rodolfo Alecrim e David Almeida como casos de excelência com 5-6 pódios cada</span></div>
-      </div>
-      <div class="conclusao-card">
-        <h3>🔧 Áreas a Melhorar</h3>
-        <div class="point"><span class="point-icon">⚠️</span><span>Rendimento nas eliminatórias (97,41%) claramente abaixo das finais — risco de não qualificação em competições mais exigentes</span></div>
-        <div class="point"><span class="point-icon">📉</span><span>RPs obtidos ficaram em 30, abaixo do objetivo de 36 — nem todos atingiram ou superaram o recorde pessoal</span></div>
-        <div class="point"><span class="point-icon">🎽</span><span>Apenas 1 recorde nacional em vez dos 4 previstos — meta não atingida</span></div>
-        <div class="point"><span class="point-icon">🏅</span><span>Algumas prestações individualmente abaixo do potencial esperado (ex: Henrique Joaquim 100L 76,81%)</span></div>
-        <div class="point"><span class="point-icon">📊</span><span>Necessidade de análise individualizada das prestações abaixo do esperado para o próximo ciclo</span></div>
-        <div class="point"><span class="point-icon">🌊</span><span>Nível de competição ligeiramente mais elevado do que o habitual — exige preparação acrescida para eventos futuros</span></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="highlight-box" style="margin-bottom:0; border-color:rgba(55,138,221,0.4); background:linear-gradient(135deg,rgba(55,138,221,0.08),rgba(55,138,221,0.02))">
-    <div class="highlight-icon">🇵🇹</div>
-    <div class="highlight-text">
-      <strong style="color:var(--mid)">Avaliação global: MUITO POSITIVA — acima das expectativas iniciais</strong>
-      <span>Primeira participação de Portugal na história da Orca Cup com vitória coletiva. Os resultados confirmam a eficácia do modelo de preparação FPN e reforçam a importância da participação internacional regular como instrumento de desenvolvimento sustentado.</span>
-    </div>
+      <div class="fig"><canvas id="cProg" role="img" aria-label="Gráfico da evolução dos tempos na prova escolhida"></canvas></div>
+      <div class="legend" id="lgProg"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </section>
+    <section class="p" aria-labelledby="hRadar">
+      <div class="ph"><h2 id="hRadar">Pontos por prova</h2></div>
+      <div class="fig sm"><canvas id="cRadar" role="img" aria-label="Gráfico de teia com os pontos de cada recorde pessoal"></canvas></div>
+      <ul class="top3" id="top3"></ul>
+      <p class="note">Pontos do SwimRankings para o recorde pessoal de cada prova. Clique numa prova para ver a sua evolução.</p>
+    </section>
   </div>
 
+  <section class="sec" aria-labelledby="hCards">
+    <div class="ph"><h2 id="hCards">Recordes pessoais por prova</h2><span class="note" id="nCards"></span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="sec p" aria-labelledby="hStd">
+    <div class="ph"><h2 id="hStd">Distância aos mínimos</h2><span class="note" id="stdNote"></span></div>
+    <div class="scroll"><table id="tStd"></table></div>
+  </section>
 </main>
 
-<footer>
-  Federação Portuguesa de Natação &nbsp;|&nbsp; Relatório ORCA CUP 2026 &nbsp;|&nbsp; Bratislava, SVK &nbsp;|&nbsp; 1–3 maio 2026
-</footer>
+<footer class="wrap" id="foot"></footer>
+<script type="application/json" id="data">{"athletes":[{"n":"Francisca Soares Martins","sex":"F","birth":"2003","club":"FOCA","sr":"4856028","fetched":"2026-12-01T01:30:24.589Z","pb":[{"event":"50 Livres","pool":"P50","time":26.05,"points":744,"date":"2023-03-30","city":"Funchal","meet":"Campeonato Nacional Juvenis e ..."},{"event":"50 Livres","pool":"P25","time":26.04,"points":673,"date":"2022-05-07","city":"Felgueiras","meet":"II Meeting de Felgueiras"},{"event":"100 Livres","pool":"P50","time":55.3,"points":817,"date":"2026-07-26","city":"Oeiras","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"100 Livres","pool":"P25","time":54.67,"points":761,"date":"2025-04-13","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"200 Livres","pool":"P50","time":117.56,"points":870,"date":"2026-08-12","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"200 Livres","pool":"P25","time":115.91,"points":839,"date":"2025-04-12","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"400 Livres","pool":"P50","time":246.93,"points":852,"date":"2026-08-16","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"400 Livres","pool":"P25","time":244.57,"points":834,"date":"2023-12-10","city":"Otopeni (ROU)","meet":"LEN: European Short Course ..."},{"event":"800 Livres","pool":"P50","time":510.33,"points":853,"date":"2026-08-24","city":"Taranto (ITA)","meet":"Mediterranean Games"},{"event":"800 Livres","pool":"P25","time":509.11,"points":807,"date":"2025-12-13","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"1500 Livres","pool":"P50","time":1016,"points":743,"date":"2026-07-06","city":"Famalicão","meet":"Campeonatos Territoriais ..."},{"event":"1500 Livres","pool":"P25","time":1116.67,"points":538,"date":"2017-10-21","city":"Pacos de Ferreira","meet":"Provas de Preparacao de Juvenis, ..."},{"event":"50 Costas","pool":"P50","time":30.56,"points":678,"date":"2022-07-27","city":"Oeiras","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"50 Costas","pool":"P25","time":29.37,"points":633,"date":"2022-12-04","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"50 Costas","pool":"P25","time":29.37,"points":633,"date":"2024-12-01","city":"Santo António dos Cavaleiros","meet":"Campeonato Nacional Clubes ..."},{"event":"100 Costas","pool":"P50","time":65.42,"points":665,"date":"2023-03-05","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis e ..."},{"event":"100 Costas","pool":"P50","time":65.42,"points":665,"date":"2023-07-02","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"100 Costas","pool":"P25","time":62.82,"points":635,"date":"2026-11-15","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"200 Costas","pool":"P50","time":139.52,"points":687,"date":"2023-06-30","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"200 Costas","pool":"P25","time":134.88,"points":658,"date":"2026-11-14","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"50 Bruços","pool":"P50","time":37.7,"points":462,"date":"2022-06-25","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"50 Bruços","pool":"P25","time":37.63,"points":428,"date":"2024-10-20","city":"Penafiel","meet":"Provas de Preparação de ..."},{"event":"100 Bruços","pool":"P50","time":82.36,"points":472,"date":"2019-06-02","city":"Porto","meet":"35 Meeting Internacional do Porto"},{"event":"100 Bruços","pool":"P25","time":79.43,"points":483,"date":"2024-10-20","city":"Penafiel","meet":"Provas de Preparação de ..."},{"event":"200 Bruços","pool":"P50","time":174.65,"points":488,"date":"2018-07-08","city":"Porto","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"200 Bruços","pool":"P25","time":165.64,"points":511,"date":"2024-10-20","city":"Penafiel","meet":"Provas de Preparação de ..."},{"event":"50 Mariposa","pool":"P50","time":29.47,"points":569,"date":"2024-07-13","city":"Oeiras","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"50 Mariposa","pool":"P25","time":28.89,"points":553,"date":"2025-12-21","city":"Quarteira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"100 Mariposa","pool":"P50","time":63.17,"points":645,"date":"2025-03-15","city":"Póvoa de Varzim","meet":"Campeonatos Territoriais de ..."},{"event":"100 Mariposa","pool":"P25","time":61.86,"points":618,"date":"2025-12-21","city":"Quarteira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"200 Mariposa","pool":"P50","time":138.41,"points":681,"date":"2026-07-06","city":"Famalicão","meet":"Campeonatos Territoriais ..."},{"event":"200 Mariposa","pool":"P25","time":136,"points":675,"date":"2026-11-13","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"100 Estilos","pool":"P25","time":64.43,"points":625,"date":"2024-11-15","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"200 Estilos","pool":"P50","time":139.13,"points":737,"date":"2024-07-13","city":"Oeiras","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"200 Estilos","pool":"P25","time":135.17,"points":728,"date":"2022-11-19","city":"Felgueiras","meet":"Campeonatos Regionais de Juniores ..."},{"event":"400 Estilos","pool":"P50","time":296.42,"points":703,"date":"2025-03-15","city":"Póvoa de Varzim","meet":"Campeonatos Territoriais de ..."},{"event":"400 Estilos","pool":"P25","time":284.27,"points":725,"date":"2023-11-17","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."}],"sw":[{"d":"2025-01-24","ev":"400 Livres","pool":"P50","t":260.2,"ph":"Eliminatória","pl":1,"rp":248.77,"comp":"58th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2025-01-24","ev":"400 Livres","pool":"P50","t":253.47,"ph":"Final A","pl":1,"rp":248.77,"comp":"58th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2025-01-25","ev":"800 Livres","pool":"P50","t":531.09,"ph":"Eliminatória","pl":3,"rp":514.35,"comp":"58th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2025-01-26","ev":"200 Livres","pool":"P50","t":121.1,"ph":"Eliminatória","pl":1,"rp":118.55,"comp":"58th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2025-01-26","ev":"200 Livres","pool":"P50","t":120.12,"ph":"Final A","pl":1,"rp":118.55,"comp":"58th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2025-05-21","ev":"100 Livres","pool":"P50","t":56.8,"ph":"Eliminatória","pl":18,"rp":55.88,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"400 Livres","pool":"P50","t":254.03,"ph":"Eliminatória","pl":2,"rp":248.8,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"400 Livres","pool":"P50","t":248.68,"ph":"Final A","pl":2,"rp":248.8,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"200 Livres","pool":"P50","t":119.35,"ph":"Eliminatória","pl":2,"rp":118.62,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"200 Livres","pool":"P50","t":119.54,"ph":"Final A","pl":3,"rp":118.62,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-24","ev":"200 Livres","pool":"P50","t":121.94,"ph":"Eliminatória","pl":9,"rp":118.62,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-24","ev":"200 Livres","pool":"P50","t":119.94,"ph":"Final A","pl":5,"rp":118.62,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-24","ev":"800 Livres","pool":"P50","t":522.69,"ph":"Série Rápida","pl":3,"rp":514.35,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-25","ev":"400 Livres","pool":"P50","t":255.73,"ph":"Eliminatória","pl":1,"rp":248.68,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-25","ev":"400 Livres","pool":"P50","t":249.74,"ph":"Final A","pl":2,"rp":248.68,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-06-26","ev":"200 Livres","pool":"P50","t":118.66,"ph":"Eliminatória","pl":3,"rp":118.55,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-26","ev":"200 Livres","pool":"P50","t":118.66,"ph":"Final A","pl":5,"rp":118.55,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-26","ev":"800 Livres","pool":"P50","t":518.54,"ph":"Série Rápida","pl":5,"rp":514.35,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-27","ev":"400 Livres","pool":"P50","t":254.95,"ph":"Eliminatória","pl":6,"rp":248.68,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-27","ev":"400 Livres","pool":"P50","t":249.03,"ph":"Final A","pl":2,"rp":248.68,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-07-17","ev":"200 Livres","pool":"P50","t":120.67,"ph":"Eliminatória","pl":6,"rp":118.55,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Livres","pool":"P50","t":118.49,"ph":"Meia-Final","pl":2,"rp":118.55,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Livres","pool":"P50","t":117.85,"ph":"Final A","pl":4,"rp":118.49,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"400 Livres","pool":"P50","t":252.83,"ph":"Eliminatória","pl":6,"rp":248.68,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"400 Livres","pool":"P50","t":247.5,"ph":"Final A","pl":1,"rp":248.68,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"800 Livres","pool":"P50","t":518.13,"ph":"Eliminatória","pl":7,"rp":514.35,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"800 Livres","pool":"P50","t":510.76,"ph":"Final A","pl":2,"rp":514.35,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-27","ev":"400 Livres","pool":"P50","t":250.16,"ph":"Eliminatória","pl":15,"rp":247.5,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-07-29","ev":"200 Livres","pool":"P50","t":118.67,"ph":"Eliminatória","pl":20,"rp":117.85,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-12-02","ev":"400 Livres","pool":"P25","t":245.02,"ph":"Eliminatória","pl":11,"rp":244.57,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-03","ev":"200 Livres","pool":"P25","t":116.8,"ph":"Eliminatória","pl":20,"rp":115.91,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-03","ev":"200 Livres","pool":"P25","t":116.06,"ph":"Meia-Final","pl":15,"rp":115.91,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"800 Livres","pool":"P25","t":509.16,"ph":"Eliminatória","pl":11,"rp":511.79,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-01-23","ev":"400 Livres","pool":"P50","t":256.47,"ph":"Eliminatória","pl":1,"rp":247.5,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-23","ev":"400 Livres","pool":"P50","t":253.52,"ph":"Final A","pl":1,"rp":247.5,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"800 Livres","pool":"P50","t":532.72,"ph":"Final A","pl":7,"rp":510.76,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-25","ev":"200 Livres","pool":"P50","t":120.86,"ph":"Eliminatória","pl":1,"rp":117.85,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-25","ev":"200 Livres","pool":"P50","t":120.78,"ph":"Final A","pl":1,"rp":117.85,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-05-27","ev":"800 Livres","pool":"P50","t":517.36,"ph":"Série Rápida","pl":5,"rp":510.76,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"400 Livres","pool":"P50","t":252.82,"ph":"Eliminatória","pl":4,"rp":247.5,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"400 Livres","pool":"P50","t":248.18,"ph":"Final A","pl":4,"rp":247.5,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-30","ev":"400 Livres","pool":"P50","t":252.66,"ph":"Eliminatória","pl":5,"rp":247.5,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-30","ev":"400 Livres","pool":"P50","t":250.08,"ph":"Final A","pl":5,"rp":247.5,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"200 Livres","pool":"P50","t":119.76,"ph":"Eliminatória","pl":10,"rp":117.85,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"200 Livres","pool":"P50","t":119.3,"ph":"Final B","pl":10,"rp":117.85,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-08-10","ev":"800 Livres","pool":"P50","t":515.94,"ph":"Eliminatória","pl":7,"rp":510.76,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-10","ev":"800 Livres","pool":"P50","t":521.5,"ph":"Final A","pl":8,"rp":510.76,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-12","ev":"200 Livres","pool":"P50","t":118.56,"ph":"Eliminatória","pl":7,"rp":117.8,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-12","ev":"200 Livres","pool":"P50","t":117.56,"ph":"Meia-Final","pl":8,"rp":117.8,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-13","ev":"200 Livres","pool":"P50","t":118.18,"ph":"Final A","pl":9,"rp":117.8,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-16","ev":"400 Livres","pool":"P50","t":248.01,"ph":"Eliminatória","pl":3,"rp":247.5,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-16","ev":"400 Livres","pool":"P50","t":246.93,"ph":"Final A","pl":4,"rp":247.5,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-22","ev":"400 Livres","pool":"P50","t":257.14,"ph":"Eliminatória","pl":1,"rp":246.93,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-22","ev":"400 Livres","pool":"P50","t":249,"ph":"Final A","pl":1,"rp":246.93,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"200 Livres","pool":"P50","t":120.43,"ph":"Eliminatória","pl":1,"rp":117.56,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"200 Livres","pool":"P50","t":118.54,"ph":"Final A","pl":3,"rp":117.56,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-24","ev":"800 Livres","pool":"P50","t":510.33,"ph":"Eliminatória","pl":3,"rp":510.76,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]},{"n":"Diogo Matos Ribeiro","sex":"M","birth":"2004","club":"SLB","sr":"4787817","fetched":"2026-12-01T01:30:46.070Z","pb":[{"event":"50 Livres","pool":"P50","time":21.59,"points":908,"date":"2026-08-16","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"50 Livres","pool":"P25","time":21.15,"points":832,"date":"2025-12-13","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"100 Livres","pool":"P50","time":47.98,"points":904,"date":"2023-03-31","city":"Funchal","meet":"Campeonato Nacional Juvenis e ..."},{"event":"100 Livres","pool":"P25","time":46.55,"points":893,"date":"2024-12-15","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Livres","pool":"P50","time":108.98,"points":819,"date":"2023-04-07","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Livres","pool":"P25","time":104.47,"points":840,"date":"2023-12-21","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"400 Livres","pool":"P50","time":246.88,"points":707,"date":"2022-04-09","city":"Oeiras","meet":"Campeonato Nacional Clubes 1 ..."},{"event":"400 Livres","pool":"P25","time":236.61,"points":721,"date":"2023-12-21","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"800 Livres","pool":"P50","time":540.62,"points":584,"date":"2020-02-22","city":"Coimbra","meet":"Torneio de Preparação ..."},{"event":"800 Livres","pool":"P25","time":516.01,"points":621,"date":"2019-06-16","city":"Coimbra","meet":"I Torneio de Natação ..."},{"event":"1500 Livres","pool":"P50","time":1019.19,"points":623,"date":"2020-02-22","city":"Coimbra","meet":"Torneio de Preparação ..."},{"event":"1500 Livres","pool":"P25","time":992.03,"points":622,"date":"2019-12-21","city":"Cantanhede","meet":"Torneio Regional de Fundo de ..."},{"event":"50 Costas","pool":"P50","time":27,"points":663,"date":"2021-03-27","city":"Coimbra","meet":"Coimbra–Rumo A Tóquio"},{"event":"50 Costas","pool":"P25","time":27.08,"points":544,"date":"2019-04-28","city":"Felgueiras","meet":"Open Vale do Sousa"},{"event":"100 Costas","pool":"P50","time":59.54,"points":650,"date":"2019-07-22","city":"Baku (AZE)","meet":"European Youth Olympic Festival"},{"event":"100 Costas","pool":"P50","time":59.54,"points":650,"date":"2021-04-24","city":"Coimbra","meet":"XIII Meeting Cidade de Coimbra / ..."},{"event":"100 Costas","pool":"P25","time":56.63,"points":615,"date":"2020-12-23","city":"Coimbra","meet":"Torneio de Natal de Juniores e ..."},{"event":"200 Costas","pool":"P50","time":132.11,"points":608,"date":"2021-05-09","city":"Coimbra","meet":"Campeonato Regional de Infantis, ..."},{"event":"200 Costas","pool":"P25","time":130.76,"points":519,"date":"2019-01-19","city":"Alcobaça","meet":"XXIII Torneio Taça Cidade de ..."},{"event":"50 Bruços","pool":"P50","time":31.73,"points":547,"date":"2021-04-24","city":"Coimbra","meet":"XIII Meeting Cidade de Coimbra / ..."},{"event":"50 Bruços","pool":"P25","time":32.51,"points":452,"date":"2019-05-11","city":"Coimbra","meet":"Torneio Nadador Completo Juvenis, ..."},{"event":"100 Bruços","pool":"P50","time":72.23,"points":488,"date":"2019-07-12","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"100 Bruços","pool":"P25","time":67.83,"points":541,"date":"2019-05-11","city":"Coimbra","meet":"Torneio Nadador Completo Juvenis, ..."},{"event":"200 Bruços","pool":"P50","time":157.94,"points":501,"date":"2019-07-13","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"200 Bruços","pool":"P25","time":152.15,"points":484,"date":"2018-11-24","city":"Coimbra","meet":"Campeonato Regional de Juniores e ..."},{"event":"50 Mariposa","pool":"P50","time":22.68,"points":946,"date":"2026-08-10","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"50 Mariposa","pool":"P25","time":22.48,"points":853,"date":"2025-12-14","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"100 Mariposa","pool":"P50","time":51.17,"points":902,"date":"2024-02-17","city":"Doha (QAT)","meet":"World Aquatics Championships"},{"event":"100 Mariposa","pool":"P25","time":50.12,"points":860,"date":"2024-12-14","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Mariposa","pool":"P50","time":124.09,"points":703,"date":"2021-05-08","city":"Coimbra","meet":"Campeonato Regional de Infantis, ..."},{"event":"200 Mariposa","pool":"P25","time":121.07,"points":687,"date":"2021-04-10","city":"Felgueiras","meet":"Meeting de Felgueiras - Capital do ..."},{"event":"100 Estilos","pool":"P25","time":56.08,"points":678,"date":"2025-11-15","city":"Albufeira","meet":"XI Algarve International Meeting"},{"event":"200 Estilos","pool":"P50","time":131.46,"points":629,"date":"2021-03-28","city":"Coimbra","meet":"Coimbra–Rumo A Tóquio"},{"event":"200 Estilos","pool":"P25","time":126.6,"points":636,"date":"2019-12-08","city":"Mealhada","meet":"Torneio Zonal de Juvenis (Zona ..."},{"event":"400 Estilos","pool":"P50","time":288.79,"points":592,"date":"2019-04-05","city":"Coimbra","meet":"Campeonato Nacional Juvenis, ..."},{"event":"400 Estilos","pool":"P25","time":270.93,"points":650,"date":"2019-12-06","city":"Mealhada","meet":"Torneio Zonal de Juvenis (Zona ..."}],"sw":[{"d":"2025-04-13","ev":"100 Mariposa","pool":"P50","t":54.7,"ph":"Eliminatória","pl":5,"rp":51.17,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-13","ev":"100 Mariposa","pool":"P50","t":52.75,"ph":"Meia-Final","pl":1,"rp":51.17,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-13","ev":"50 Livres","pool":"P50","t":22.62,"ph":"Eliminatória","pl":3,"rp":21.87,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-14","ev":"50 Livres","pool":"P50","t":22.4,"ph":"Meia-Final","pl":3,"rp":21.87,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-15","ev":"100 Livres","pool":"P50","t":50.46,"ph":"Eliminatória","pl":5,"rp":47.98,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-15","ev":"100 Livres","pool":"P50","t":48.63,"ph":"Meia-Final","pl":1,"rp":47.98,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-16","ev":"50 Mariposa","pool":"P50","t":23.33,"ph":"Eliminatória","pl":1,"rp":22.8,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-16","ev":"50 Mariposa","pool":"P50","t":23.08,"ph":"Final A","pl":1,"rp":22.8,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-06-26","ev":"100 Mariposa","pool":"P50","t":52.11,"ph":"Eliminatória","pl":2,"rp":51.17,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-26","ev":"100 Mariposa","pool":"P50","t":51.73,"ph":"Final A","pl":2,"rp":51.17,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-27","ev":"50 Livres","pool":"P50","t":22.19,"ph":"Eliminatória","pl":5,"rp":21.87,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-27","ev":"50 Livres","pool":"P50","t":21.67,"ph":"Final A","pl":1,"rp":21.87,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-28","ev":"100 Livres","pool":"P50","t":49.04,"ph":"Eliminatória","pl":8,"rp":47.98,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-28","ev":"50 Mariposa","pool":"P50","t":23.47,"ph":"Eliminatória","pl":3,"rp":22.8,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-28","ev":"50 Mariposa","pool":"P50","t":23.01,"ph":"Final A","pl":1,"rp":22.8,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-07-27","ev":"50 Mariposa","pool":"P50","t":22.9,"ph":"Eliminatória","pl":4,"rp":22.8,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-07-27","ev":"50 Mariposa","pool":"P50","t":22.83,"ph":"Meia-Final","pl":5,"rp":22.8,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-07-27","ev":"50 Mariposa","pool":"P50","t":22.77,"ph":"Final A","pl":4,"rp":22.8,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-08-01","ev":"100 Mariposa","pool":"P50","t":51.34,"ph":"Eliminatória","pl":9,"rp":51.17,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-08-01","ev":"100 Mariposa","pool":"P50","t":51.21,"ph":"Meia-Final","pl":12,"rp":51.17,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-08-01","ev":"50 Livres","pool":"P50","t":22.08,"ph":"Eliminatória","pl":26,"rp":21.67,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2026-01-23","ev":"50 Mariposa","pool":"P50","t":24.11,"ph":"Eliminatória","pl":4,"rp":22.77,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-23","ev":"50 Mariposa","pool":"P50","t":23.76,"ph":"Meia-Final","pl":1,"rp":22.77,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"50 Mariposa","pool":"P50","t":23.36,"ph":"Final A","pl":1,"rp":22.77,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"50 Livres","pool":"P50","t":22.59,"ph":"Eliminatória","pl":1,"rp":21.67,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"50 Livres","pool":"P50","t":22.85,"ph":"Meia-Final","pl":3,"rp":21.67,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"100 Mariposa","pool":"P50","t":54.38,"ph":"Eliminatória","pl":8,"rp":51.17,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"100 Mariposa","pool":"P50","t":53.08,"ph":"Final A","pl":3,"rp":51.17,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-25","ev":"50 Livres","pool":"P50","t":22.38,"ph":"Final A","pl":1,"rp":21.67,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-08-10","ev":"50 Mariposa","pool":"P50","t":23.04,"ph":"Eliminatória","pl":7,"rp":22.77,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-10","ev":"50 Mariposa","pool":"P50","t":22.68,"ph":"Meia-Final","pl":4,"rp":22.77,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-10","ev":"50 Mariposa","pool":"P50","t":22.75,"ph":"Final A","pl":5,"rp":22.68,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-15","ev":"50 Livres","pool":"P50","t":21.77,"ph":"Eliminatória","pl":5,"rp":21.67,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-15","ev":"50 Livres","pool":"P50","t":21.72,"ph":"Meia-Final","pl":7,"rp":21.67,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-16","ev":"50 Livres","pool":"P50","t":21.59,"ph":"Final A","pl":6,"rp":21.67,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"}]},{"n":"Camila Rodrigues Rebelo","sex":"F","birth":"2003","club":"ALN","sr":"4717285","fetched":"2026-12-01T01:30:39.755Z","pb":[{"event":"50 Livres","pool":"P50","time":27.44,"points":636,"date":"2020-02-08","city":"Lisboa","meet":"ARENA Meeting Internacional de ..."},{"event":"50 Livres","pool":"P25","time":26.46,"points":642,"date":"2021-11-27","city":"Leiria","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Livres","pool":"P50","time":57.95,"points":710,"date":"2026-06-06","city":"Porto","meet":"Meeting Internacional do Porto"},{"event":"100 Livres","pool":"P25","time":56.74,"points":681,"date":"2022-12-04","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Livres","pool":"P50","time":120.95,"points":798,"date":"2026-03-30","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"200 Livres","pool":"P25","time":119.18,"points":772,"date":"2026-11-21","city":"Cantanhede","meet":"Campeonato Regional de Juvenis, ..."},{"event":"400 Livres","pool":"P50","time":262,"points":714,"date":"2026-03-07","city":"Coimbra","meet":"Campeonato Interdistrital ..."},{"event":"400 Livres","pool":"P25","time":252.74,"points":756,"date":"2026-11-22","city":"Cantanhede","meet":"Campeonato Regional de Juvenis, ..."},{"event":"800 Livres","pool":"P50","time":542.31,"points":711,"date":"2026-03-08","city":"Coimbra","meet":"Campeonato Interdistrital ..."},{"event":"800 Livres","pool":"P25","time":512.78,"points":789,"date":"2026-11-22","city":"Cantanhede","meet":"Campeonato Regional de Juvenis, ..."},{"event":"1500 Livres","pool":"P50","time":1034.85,"points":703,"date":"2026-07-09","city":"Coimbra","meet":"Campeonato Interdistrital ..."},{"event":"1500 Livres","pool":"P25","time":1024.91,"points":695,"date":"2024-11-23","city":"Cantanhede","meet":"Campeonato Regional Juvenis, ..."},{"event":"50 Costas","pool":"P50","time":28.65,"points":824,"date":"2023-07-26","city":"Fukuoka (JPN)","meet":"20th World Aquatics Championships"},{"event":"50 Costas","pool":"P25","time":27.16,"points":801,"date":"2025-12-06","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"100 Costas","pool":"P50","time":59.9,"points":867,"date":"2026-08-14","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"100 Costas","pool":"P25","time":57.79,"points":816,"date":"2025-12-04","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"200 Costas","pool":"P50","time":127.62,"points":898,"date":"2026-08-11","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"200 Costas","pool":"P25","time":123.51,"points":857,"date":"2025-12-03","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"50 Bruços","pool":"P50","time":41.35,"points":350,"date":"2017-07-08","city":"Coimbra","meet":"Campeonato Inter Distrital ..."},{"event":"50 Bruços","pool":"P25","time":34.97,"points":533,"date":"2025-05-03","city":"Coimbra","meet":"Torneio Nadador Completo Juvenis, ..."},{"event":"100 Bruços","pool":"P50","time":86.33,"points":409,"date":"2017-07-08","city":"Coimbra","meet":"Campeonato Inter Distrital ..."},{"event":"100 Bruços","pool":"P25","time":73.07,"points":621,"date":"2025-05-03","city":"Coimbra","meet":"Torneio Nadador Completo Juvenis, ..."},{"event":"200 Bruços","pool":"P25","time":156.7,"points":604,"date":"2026-11-22","city":"Cantanhede","meet":"Campeonato Regional de Juvenis, ..."},{"event":"50 Mariposa","pool":"P50","time":28.83,"points":608,"date":"2026-07-11","city":"Coimbra","meet":"Campeonato Interdistrital ..."},{"event":"50 Mariposa","pool":"P25","time":27.71,"points":627,"date":"2023-12-21","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"100 Mariposa","pool":"P50","time":65.73,"points":573,"date":"2026-03-31","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"100 Mariposa","pool":"P25","time":60.33,"points":666,"date":"2022-12-04","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Mariposa","pool":"P50","time":153.39,"points":500,"date":"2019-03-17","city":"Coimbra","meet":"Campeonato Interdistrital de ..."},{"event":"200 Mariposa","pool":"P25","time":134.82,"points":693,"date":"2021-12-04","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"100 Estilos","pool":"P25","time":61.61,"points":715,"date":"2024-12-13","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Estilos","pool":"P50","time":138.51,"points":747,"date":"2026-02-14","city":"Lisboa","meet":"Lisbon International Meeting"},{"event":"200 Estilos","pool":"P25","time":131.7,"points":787,"date":"2024-12-14","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"400 Estilos","pool":"P50","time":289.63,"points":754,"date":"2026-03-31","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"400 Estilos","pool":"P25","time":279.6,"points":762,"date":"2026-11-21","city":"Cantanhede","meet":"Campeonato Regional de Juvenis, ..."}],"sw":[{"d":"2025-03-05","ev":"50 Costas","pool":"P50","t":29.25,"ph":"Eliminatória","pl":4,"rp":28.65,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"200 Costas","pool":"P50","t":133.04,"ph":"Eliminatória","pl":3,"rp":128.95,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"200 Costas","pool":"P50","t":130.45,"ph":"Final A","pl":2,"rp":128.95,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"50 Costas","pool":"P50","t":28.87,"ph":"Final A","pl":4,"rp":28.65,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"400 Estilos","pool":"P50","t":297.87,"ph":"Eliminatória","pl":5,"rp":292.78,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"400 Estilos","pool":"P50","t":289.66,"ph":"Final A","pl":1,"rp":292.78,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"100 Costas","pool":"P50","t":62.18,"ph":"Eliminatória","pl":3,"rp":60.52,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"100 Costas","pool":"P50","t":61.19,"ph":"Final A","pl":1,"rp":60.52,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-07-17","ev":"100 Costas","pool":"P50","t":61.5,"ph":"Eliminatória","pl":5,"rp":60.52,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"100 Costas","pool":"P50","t":60.72,"ph":"Meia-Final","pl":3,"rp":60.52,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"100 Costas","pool":"P50","t":60.34,"ph":"Final A","pl":4,"rp":60.52,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Costas","pool":"P50","t":131.42,"ph":"Eliminatória","pl":4,"rp":128.95,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Costas","pool":"P50","t":129.5,"ph":"Meia-Final","pl":3,"rp":128.95,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Costas","pool":"P50","t":128.96,"ph":"Final A","pl":4,"rp":128.95,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-28","ev":"100 Costas","pool":"P50","t":61.38,"ph":"Eliminatória","pl":23,"rp":60.34,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-08-01","ev":"200 Costas","pool":"P50","t":129.79,"ph":"Eliminatória","pl":9,"rp":128.95,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-08-01","ev":"200 Costas","pool":"P50","t":129.4,"ph":"Meia-Final","pl":9,"rp":128.95,"comp":"Campeonato do Mundo de Piscina Longa","city":"Singapura","ctry":"Singapura"},{"d":"2025-12-02","ev":"200 Costas","pool":"P25","t":126.93,"ph":"Eliminatória","pl":4,"rp":124.39,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-02","ev":"200 Costas","pool":"P25","t":124.72,"ph":"Meia-Final","pl":4,"rp":124.39,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-03","ev":"200 Costas","pool":"P25","t":123.51,"ph":"Final A","pl":4,"rp":124.39,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Costas","pool":"P25","t":57.79,"ph":"Eliminatória","pl":6,"rp":58.14,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Costas","pool":"P25","t":57.8,"ph":"Meia-Final","pl":7,"rp":57.79,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-05","ev":"100 Costas","pool":"P25","t":58.1,"ph":"Final A","pl":8,"rp":57.79,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"50 Costas","pool":"P25","t":27.37,"ph":"Eliminatória","pl":18,"rp":27.28,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"50 Costas","pool":"P25","t":27.16,"ph":"Meia-Final","pl":15,"rp":27.28,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-07","ev":"400 Estilos","pool":"P25","t":283,"ph":"Eliminatória","pl":11,"rp":280.33,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-08-10","ev":"200 Costas","pool":"P50","t":130.67,"ph":"Eliminatória","pl":5,"rp":128.95,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-10","ev":"200 Costas","pool":"P50","t":128.48,"ph":"Meia-Final","pl":2,"rp":128.95,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-10","ev":"200 Costas","pool":"P50","t":127.62,"ph":"Final A","pl":2,"rp":128.48,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-12","ev":"50 Costas","pool":"P50","t":29.14,"ph":"Eliminatória","pl":31,"rp":28.65,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-14","ev":"100 Costas","pool":"P50","t":60.43,"ph":"Eliminatória","pl":5,"rp":60.34,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-14","ev":"100 Costas","pool":"P50","t":59.9,"ph":"Meia-Final","pl":8,"rp":60.34,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-15","ev":"100 Costas","pool":"P50","t":60.1,"ph":"Final A","pl":8,"rp":59.9,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-22","ev":"200 Costas","pool":"P50","t":137,"ph":"Eliminatória","pl":4,"rp":127.62,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-22","ev":"200 Costas","pool":"P50","t":128.88,"ph":"Final A","pl":1,"rp":127.62,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"50 Costas","pool":"P50","t":28.96,"ph":"Eliminatória","pl":4,"rp":28.65,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"50 Costas","pool":"P50","t":28.67,"ph":"Final A","pl":4,"rp":28.65,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"100 Costas","pool":"P50","t":61.45,"ph":"Eliminatória","pl":1,"rp":59.9,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"100 Costas","pool":"P50","t":60.37,"ph":"Final A","pl":1,"rp":59.9,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]},{"n":"Mariana Pacheco Cunha","sex":"F","birth":"2004","club":"CE","sr":"4004910","fetched":"2026-12-01T01:30:45.120Z","pb":[{"event":"50 Livres","pool":"P50","time":26.35,"points":719,"date":"2025-04-03","city":"Oeiras","meet":"Camp. Nacional JUV, JUN e ABS de PL - ..."},{"event":"50 Livres","pool":"P25","time":25.42,"points":724,"date":"2023-11-12","city":"Albufeira","meet":"IX Meeting Internacional do ..."},{"event":"100 Livres","pool":"P50","time":56.63,"points":761,"date":"2023-07-28","city":"Coimbra","meet":"Campeonato Nacional Juvenis, ..."},{"event":"100 Livres","pool":"P25","time":54.72,"points":759,"date":"2025-04-13","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"200 Livres","pool":"P50","time":121.89,"points":780,"date":"2026-03-30","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"200 Livres","pool":"P25","time":119.6,"points":764,"date":"2025-11-01","city":"Thionville (FRA)","meet":"Championnats Nationaux ..."},{"event":"400 Livres","pool":"P50","time":268.12,"points":666,"date":"2021-04-25","city":"Coimbra","meet":"XIII Meeting Cidade de Coimbra / ..."},{"event":"400 Livres","pool":"P25","time":270.65,"points":615,"date":"2018-05-06","city":"Porto","meet":"Torneio Regional de Fundo - Juvenis ..."},{"event":"800 Livres","pool":"P50","time":572.26,"points":605,"date":"2022-03-12","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"800 Livres","pool":"P25","time":549.45,"points":642,"date":"2018-05-06","city":"Porto","meet":"Torneio Regional de Fundo - Juvenis ..."},{"event":"1500 Livres","pool":"P50","time":1117.86,"points":558,"date":"2018-07-08","city":"Porto","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"50 Costas","pool":"P50","time":29.36,"points":765,"date":"2022-12-17","city":"Coimbra","meet":"Swimming OPEN"},{"event":"50 Costas","pool":"P25","time":27.44,"points":777,"date":"2022-12-10","city":"Leiria","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Costas","pool":"P50","time":63.75,"points":719,"date":"2023-07-30","city":"Coimbra","meet":"Campeonato Nacional Juvenis, ..."},{"event":"100 Costas","pool":"P25","time":60.21,"points":722,"date":"2024-12-15","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Costas","pool":"P50","time":142.64,"points":643,"date":"2023-04-07","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Costas","pool":"P25","time":132.83,"points":689,"date":"2023-12-22","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"50 Bruços","pool":"P50","time":32.74,"points":706,"date":"2023-07-30","city":"Coimbra","meet":"Campeonato Nacional Juvenis, ..."},{"event":"50 Bruços","pool":"P25","time":32.5,"points":665,"date":"2025-12-13","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"100 Bruços","pool":"P50","time":73.38,"points":667,"date":"2023-06-11","city":"Porto","meet":"38º Meeting Internacional do ..."},{"event":"100 Bruços","pool":"P25","time":71.72,"points":657,"date":"2021-10-23","city":"Paços de Ferreira","meet":"Provas de Preparação de ..."},{"event":"200 Bruços","pool":"P50","time":161.42,"points":618,"date":"2022-03-13","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"200 Bruços","pool":"P25","time":153.66,"points":641,"date":"2021-12-05","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"50 Mariposa","pool":"P50","time":26.78,"points":759,"date":"2025-07-17","city":"Berlin (GER)","meet":"FISU World University Games"},{"event":"50 Mariposa","pool":"P25","time":26.6,"points":709,"date":"2022-12-09","city":"Leiria","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Mariposa","pool":"P50","time":58.82,"points":799,"date":"2024-06-18","city":"Palma de Mallorca (ESP)","meet":"CXI Cto. de Espana Absoluto \"Open ..."},{"event":"100 Mariposa","pool":"P25","time":57.93,"points":753,"date":"2025-12-16","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"200 Mariposa","pool":"P50","time":131.33,"points":797,"date":"2026-03-14","city":"Sabadell (ESP)","meet":"XXVI Cto. Espana Absoluto \"Open\" - ..."},{"event":"200 Mariposa","pool":"P25","time":129.3,"points":785,"date":"2022-12-11","city":"Leiria","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Estilos","pool":"P25","time":60.19,"points":767,"date":"2025-04-13","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"100 Estilos","pool":"P25","time":60.19,"points":767,"date":"2025-12-15","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"200 Estilos","pool":"P50","time":136.96,"points":773,"date":"2025-04-04","city":"Oeiras","meet":"Camp. Nacional JUV, JUN e ABS de PL - ..."},{"event":"200 Estilos","pool":"P25","time":131.81,"points":785,"date":"2025-04-12","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"200 Estilos","pool":"P25","time":131.81,"points":785,"date":"2026-04-11","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"400 Estilos","pool":"P50","time":297.32,"points":697,"date":"2021-08-01","city":"Oeiras","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"400 Estilos","pool":"P25","time":284.96,"points":720,"date":"2024-12-15","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."}],"sw":[{"d":"2025-03-07","ev":"100 Mariposa","pool":"P50","t":60.91,"ph":"Eliminatória","pl":1,"rp":58.82,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"100 Mariposa","pool":"P50","t":59.49,"ph":"Final A","pl":1,"rp":58.82,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"200 Mariposa","pool":"P50","t":134.32,"ph":"Eliminatória","pl":3,"rp":131.49,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"200 Mariposa","pool":"P50","t":133.08,"ph":"Final A","pl":3,"rp":131.49,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-09","ev":"200 Estilos","pool":"P50","t":139.58,"ph":"Eliminatória","pl":6,"rp":137.07,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-09","ev":"200 Estilos","pool":"P50","t":138.4,"ph":"Final A","pl":6,"rp":137.07,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-05-21","ev":"50 Mariposa","pool":"P50","t":27.27,"ph":"Eliminatória","pl":15,"rp":26.97,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"50 Mariposa","pool":"P50","t":27.23,"ph":"Final B","pl":15,"rp":26.97,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"200 Mariposa","pool":"P50","t":135.21,"ph":"Eliminatória","pl":8,"rp":131.49,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"200 Mariposa","pool":"P50","t":134.01,"ph":"Final A","pl":6,"rp":131.49,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"100 Mariposa","pool":"P50","t":60.32,"ph":"Eliminatória","pl":11,"rp":58.82,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"100 Mariposa","pool":"P50","t":59.98,"ph":"Final B","pl":10,"rp":58.82,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-24","ev":"100 Mariposa","pool":"P50","t":60.12,"ph":"Eliminatória","pl":5,"rp":58.82,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-24","ev":"100 Mariposa","pool":"P50","t":59.93,"ph":"Final A","pl":6,"rp":58.82,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-25","ev":"50 Mariposa","pool":"P50","t":27.75,"ph":"Eliminatória","pl":14,"rp":26.97,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-25","ev":"200 Mariposa","pool":"P50","t":135.99,"ph":"Eliminatória","pl":5,"rp":131.49,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-05-25","ev":"200 Mariposa","pool":"P50","t":133.61,"ph":"Final A","pl":5,"rp":131.4,"comp":"Int. Swim Meeting Of Canet En Roussillon","city":"Canet","ctry":"França"},{"d":"2025-06-26","ev":"100 Mariposa","pool":"P50","t":60.11,"ph":"Eliminatória","pl":9,"rp":58.82,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-27","ev":"200 Mariposa","pool":"P50","t":133.32,"ph":"Final Direta","pl":4,"rp":131.49,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-06-28","ev":"50 Mariposa","pool":"P50","t":27.36,"ph":"Eliminatória","pl":20,"rp":26.97,"comp":"Campeonato da Europa de Sub 23","city":"Samorin","ctry":"Eslováquia"},{"d":"2025-07-17","ev":"50 Mariposa","pool":"P50","t":26.93,"ph":"Eliminatória","pl":10,"rp":26.97,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"50 Mariposa","pool":"P50","t":26.78,"ph":"Meia-Final","pl":11,"rp":26.93,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"100 Mariposa","pool":"P50","t":60.04,"ph":"Eliminatória","pl":10,"rp":58.82,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"100 Mariposa","pool":"P50","t":59.3,"ph":"Meia-Final","pl":8,"rp":58.82,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"100 Mariposa","pool":"P50","t":59.65,"ph":"Final A","pl":8,"rp":58.82,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Mariposa","pool":"P50","t":136.04,"ph":"Eliminatória","pl":16,"rp":131.49,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-12-02","ev":"50 Mariposa","pool":"P25","t":26.98,"ph":"Eliminatória","pl":31,"rp":26.6,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Mariposa","pool":"P25","t":58.63,"ph":"Eliminatória","pl":17,"rp":58.01,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Mariposa","pool":"P25","t":58.28,"ph":"Meia-Final","pl":15,"rp":58.01,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-05","ev":"200 Estilos","pool":"P25","t":134.16,"ph":"Eliminatória","pl":28,"rp":131.81,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"200 Mariposa","pool":"P25","t":133.4,"ph":"Eliminatória","pl":12,"rp":129.3,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"200 Mariposa","pool":"P25","t":131.04,"ph":"Meia-Final","pl":14,"rp":129.3,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-01-23","ev":"50 Mariposa","pool":"P50","t":27.24,"ph":"Eliminatória","pl":1,"rp":26.78,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-23","ev":"50 Mariposa","pool":"P50","t":27.05,"ph":"Meia-Final","pl":1,"rp":26.78,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-23","ev":"100 Livres","pool":"P50","t":57.25,"ph":"Eliminatória","pl":5,"rp":56.63,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-23","ev":"100 Livres","pool":"P50","t":57.43,"ph":"Final A","pl":5,"rp":56.63,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"50 Mariposa","pool":"P50","t":27.09,"ph":"Final A","pl":1,"rp":26.78,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"100 Mariposa","pool":"P50","t":59.91,"ph":"Eliminatória","pl":1,"rp":58.82,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-24","ev":"100 Mariposa","pool":"P50","t":60.13,"ph":"Final A","pl":3,"rp":58.82,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-25","ev":"200 Livres","pool":"P50","t":124.73,"ph":"Eliminatória","pl":8,"rp":122.68,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-01-25","ev":"200 Livres","pool":"P50","t":123.72,"ph":"Final A","pl":7,"rp":122.68,"comp":"59th Challenge International de Geneve","city":"Genebra","ctry":"Suiça"},{"d":"2026-05-27","ev":"200 Mariposa","pool":"P50","t":133.48,"ph":"Eliminatória","pl":5,"rp":131.33,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-27","ev":"200 Mariposa","pool":"P50","t":133.81,"ph":"Final A","pl":7,"rp":131.33,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"100 Mariposa","pool":"P50","t":60.23,"ph":"Eliminatória","pl":7,"rp":58.82,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"100 Mariposa","pool":"P50","t":60.38,"ph":"Final A","pl":8,"rp":58.82,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-30","ev":"200 Mariposa","pool":"P50","t":135.17,"ph":"Eliminatória","pl":10,"rp":131.33,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-30","ev":"200 Mariposa","pool":"P50","t":133.89,"ph":"Final B","pl":10,"rp":131.33,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"100 Mariposa","pool":"P50","t":60.67,"ph":"Eliminatória","pl":18,"rp":58.82,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-08-22","ev":"50 Mariposa","pool":"P50","t":27.34,"ph":"Eliminatória","pl":8,"rp":26.78,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-22","ev":"50 Mariposa","pool":"P50","t":27.45,"ph":"Final A","pl":8,"rp":26.78,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"100 Mariposa","pool":"P50","t":60.91,"ph":"Eliminatória","pl":7,"rp":58.82,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"100 Mariposa","pool":"P50","t":60.52,"ph":"Final A","pl":7,"rp":58.82,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"200 Mariposa","pool":"P50","t":135.98,"ph":"Eliminatória","pl":7,"rp":131.33,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"200 Mariposa","pool":"P50","t":135.08,"ph":"Final A","pl":8,"rp":131.33,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]},{"n":"João Nogueira Costa","sex":"M","birth":"2001","club":"VSC","sr":"4791032","fetched":"2026-12-01T01:30:42.788Z","pb":[{"event":"50 Livres","pool":"P50","time":24.34,"points":634,"date":"2023-06-10","city":"Porto","meet":"38º Meeting Internacional do ..."},{"event":"50 Livres","pool":"P25","time":23.87,"points":579,"date":"2022-11-19","city":"Felgueiras","meet":"Campeonatos Regionais de Juniores ..."},{"event":"100 Livres","pool":"P50","time":51.52,"points":730,"date":"2023-04-06","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"100 Livres","pool":"P25","time":49.91,"points":725,"date":"2025-11-14","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"200 Livres","pool":"P50","time":117.62,"points":652,"date":"2022-03-12","city":"Póvoa de Varzim","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"200 Livres","pool":"P25","time":111.32,"points":695,"date":"2021-11-13","city":"Felgueiras","meet":"Campeonatos Regionais Juniores e ..."},{"event":"400 Livres","pool":"P50","time":256.01,"points":634,"date":"2019-06-02","city":"Porto","meet":"35 Meeting Internacional do Porto"},{"event":"400 Livres","pool":"P25","time":237.02,"points":718,"date":"2023-12-21","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"800 Livres","pool":"P50","time":540.41,"points":585,"date":"2019-08-01","city":"Funchal","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"800 Livres","pool":"P25","time":507.03,"points":655,"date":"2023-11-17","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"1500 Livres","pool":"P50","time":1009.92,"points":640,"date":"2019-08-01","city":"Funchal","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"1500 Livres","pool":"P25","time":953.08,"points":701,"date":"2021-10-23","city":"Paços de Ferreira","meet":"Provas de Preparação de ..."},{"event":"50 Costas","pool":"P50","time":25.25,"points":811,"date":"2025-04-04","city":"Oeiras","meet":"Camp. Nacional JUV, JUN e ABS de PL - ..."},{"event":"50 Costas","pool":"P25","time":23.76,"points":805,"date":"2025-12-06","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"100 Costas","pool":"P50","time":53.71,"points":886,"date":"2023-07-24","city":"Fukuoka (JPN)","meet":"20th World Aquatics Championships"},{"event":"100 Costas","pool":"P25","time":51.34,"points":825,"date":"2022-12-13","city":"Melbourne (AUS)","meet":"FINA: 16th World Short Course ..."},{"event":"200 Costas","pool":"P50","time":118.58,"points":840,"date":"2021-05-21","city":"Budapest (HUN)","meet":"LEN: European Championships"},{"event":"200 Costas","pool":"P25","time":113.54,"points":793,"date":"2022-12-18","city":"Melbourne (AUS)","meet":"FINA: 16th World Short Course ..."},{"event":"50 Bruços","pool":"P25","time":31.15,"points":513,"date":"2024-11-17","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"100 Bruços","pool":"P25","time":76.09,"points":383,"date":"2017-05-07","city":"Pacos de Ferreira","meet":"Torneio Nadador Completo Infantis ..."},{"event":"50 Mariposa","pool":"P50","time":24.48,"points":752,"date":"2025-07-26","city":"Coimbra","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"50 Mariposa","pool":"P25","time":23.8,"points":718,"date":"2026-04-11","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"100 Mariposa","pool":"P50","time":54.41,"points":750,"date":"2022-04-02","city":"Coimbra","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Mariposa","pool":"P25","time":53.32,"points":715,"date":"2021-12-05","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Mariposa","pool":"P50","time":128.31,"points":635,"date":"2019-08-04","city":"Funchal","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"200 Mariposa","pool":"P25","time":121.52,"points":679,"date":"2021-12-04","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."},{"event":"100 Estilos","pool":"P25","time":56.64,"points":658,"date":"2025-11-14","city":"Felgueiras","meet":"Campeonatos Territoriais de ..."},{"event":"200 Estilos","pool":"P50","time":131.05,"points":635,"date":"2021-07-06","city":"Famalicao","meet":"Campeonatos Regionais ..."},{"event":"200 Estilos","pool":"P25","time":124.96,"points":661,"date":"2022-04-15","city":"Valongo","meet":"XVI Torneio Cidade de Valongo"},{"event":"400 Estilos","pool":"P50","time":278.5,"points":660,"date":"2023-04-07","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"400 Estilos","pool":"P25","time":263.86,"points":704,"date":"2021-12-05","city":"Estarreja","meet":"Campeonato Nacional Clubes ..."}],"sw":[{"d":"2025-03-05","ev":"50 Costas","pool":"P50","t":25.76,"ph":"Eliminatória","pl":6,"rp":25.28,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"200 Costas","pool":"P50","t":125.67,"ph":"Eliminatória","pl":13,"rp":118.58,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"200 Costas","pool":"P50","t":123.32,"ph":"Final B","pl":1,"rp":118.58,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"50 Costas","pool":"P50","t":25.62,"ph":"Final A","pl":7,"rp":25.28,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"100 Mariposa","pool":"P50","t":55.07,"ph":"Eliminatória","pl":13,"rp":54.41,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"100 Costas","pool":"P50","t":55.49,"ph":"Eliminatória","pl":4,"rp":53.71,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-08","ev":"100 Costas","pool":"P50","t":55.15,"ph":"Final A","pl":5,"rp":53.71,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-04-12","ev":"100 Costas","pool":"P50","t":57.55,"ph":"Eliminatória","pl":2,"rp":53.71,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-12","ev":"100 Costas","pool":"P50","t":55.83,"ph":"Meia-Final","pl":2,"rp":53.71,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-12","ev":"100 Costas","pool":"P50","t":54.91,"ph":"Final A","pl":1,"rp":53.71,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-14","ev":"200 Costas","pool":"P50","t":129.84,"ph":"Eliminatória","pl":6,"rp":118.58,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-14","ev":"200 Costas","pool":"P50","t":139.65,"ph":"Meia-Final","pl":19,"rp":118.58,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-16","ev":"50 Costas","pool":"P50","t":25.44,"ph":"Eliminatória","pl":1,"rp":25.25,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-04-16","ev":"50 Costas","pool":"P50","t":25.31,"ph":"Final A","pl":1,"rp":25.25,"comp":"Irish Open Championship - Dublin","city":"Dublin","ctry":"Irlanda"},{"d":"2025-05-21","ev":"100 Costas","pool":"P50","t":55.55,"ph":"Eliminatória","pl":5,"rp":53.71,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-21","ev":"100 Costas","pool":"P50","t":55.41,"ph":"Final A","pl":5,"rp":53.71,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"50 Costas","pool":"P50","t":25.71,"ph":"Eliminatória","pl":4,"rp":25.25,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-05-22","ev":"50 Costas","pool":"P50","t":25.7,"ph":"Final A","pl":5,"rp":25.25,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2025-12-02","ev":"200 Costas","pool":"P25","t":114.56,"ph":"Eliminatória","pl":22,"rp":113.54,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Costas","pool":"P25","t":51.81,"ph":"Eliminatória","pl":23,"rp":51.34,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"50 Costas","pool":"P25","t":23.76,"ph":"Eliminatória","pl":19,"rp":23.8,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-05-27","ev":"50 Costas","pool":"P50","t":26.06,"ph":"Eliminatória","pl":13,"rp":25.25,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-27","ev":"50 Costas","pool":"P50","t":25.65,"ph":"Final B","pl":10,"rp":25.25,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"100 Costas","pool":"P50","t":55.98,"ph":"Eliminatória","pl":15,"rp":53.71,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"100 Costas","pool":"P50","t":55.85,"ph":"Final B","pl":11,"rp":53.71,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-30","ev":"100 Costas","pool":"P50","t":56.14,"ph":"Eliminatória","pl":16,"rp":53.71,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-30","ev":"100 Costas","pool":"P50","t":55.34,"ph":"Swim-Off","pl":16,"rp":53.71,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-30","ev":"100 Costas","pool":"P50","t":55.44,"ph":"Final B","pl":13,"rp":53.71,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"50 Costas","pool":"P50","t":25.81,"ph":"Eliminatória","pl":10,"rp":25.25,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"50 Costas","pool":"P50","t":25.59,"ph":"Final B","pl":9,"rp":25.25,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-08-23","ev":"50 Costas","pool":"P50","t":25.71,"ph":"Eliminatória","pl":8,"rp":25.25,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"50 Costas","pool":"P50","t":25.72,"ph":"Final A","pl":8,"rp":25.25,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"100 Costas","pool":"P50","t":55.45,"ph":"Eliminatória","pl":2,"rp":53.71,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"100 Costas","pool":"P50","t":55.18,"ph":"Final A","pl":6,"rp":53.71,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]},{"n":"Ana Pinho Rodrigues","sex":"F","birth":"1994","club":"SCB","sr":"4123230","fetched":"2026-12-01T01:30:38.688Z","pb":[{"event":"50 Livres","pool":"P50","time":25.25,"points":817,"date":"2023-03-30","city":"Funchal","meet":"Campeonato Nacional Juvenis e ..."},{"event":"50 Livres","pool":"P25","time":24.95,"points":766,"date":"2023-12-22","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"100 Livres","pool":"P50","time":56.39,"points":771,"date":"2019-04-04","city":"Coimbra","meet":"Campeonato Nacional Juvenis, ..."},{"event":"100 Livres","pool":"P25","time":54.66,"points":762,"date":"2019-12-20","city":"Felgueiras","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Livres","pool":"P50","time":127.46,"points":682,"date":"2015-07-24","city":"Coimbra","meet":"Campeonatos Nacionais Juvenis e ..."},{"event":"200 Livres","pool":"P25","time":125.35,"points":664,"date":"2023-12-22","city":"Felgueiras","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"400 Livres","pool":"P50","time":283.35,"points":564,"date":"2015-07-05","city":"Coimbra","meet":"Campeonato Inter Distrital ..."},{"event":"400 Livres","pool":"P25","time":267.59,"points":637,"date":"2015-05-24","city":"Gafanha da Nazaré","meet":"Torneio Regional de Clubes"},{"event":"800 Livres","pool":"P50","time":587.7,"points":558,"date":"2012-03-10","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"800 Livres","pool":"P25","time":555.17,"points":622,"date":"2016-11-26","city":"Abrantes","meet":"Campeonato Nacional Clubes ..."},{"event":"50 Costas","pool":"P50","time":33.05,"points":536,"date":"2011-07-15","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"50 Costas","pool":"P25","time":29.83,"points":605,"date":"2025-03-22","city":"Braga","meet":"Campeonato Regional de Juvenis, ..."},{"event":"100 Costas","pool":"P50","time":72.6,"points":487,"date":"2009-02-27","city":"Coimbra","meet":"Campeonato Regional de Juvenis, ..."},{"event":"100 Costas","pool":"P25","time":67.32,"points":516,"date":"2025-03-21","city":"Braga","meet":"Campeonato Regional de Juvenis, ..."},{"event":"200 Costas","pool":"P50","time":160.93,"points":448,"date":"2008-03-02","city":"Coimbra","meet":"Campeonatos Regionais de Juvenis, ..."},{"event":"200 Costas","pool":"P25","time":147.09,"points":507,"date":"2010-04-24","city":"Viseu","meet":"Torneio Regional Clubes"},{"event":"50 Bruços","pool":"P50","time":30.73,"points":854,"date":"2023-06-10","city":"Porto","meet":"38º Meeting Internacional do ..."},{"event":"50 Bruços","pool":"P25","time":29.98,"points":847,"date":"2025-12-13","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"100 Bruços","pool":"P50","time":68.22,"points":830,"date":"2023-06-11","city":"Porto","meet":"38º Meeting Internacional do ..."},{"event":"100 Bruços","pool":"P25","time":66.41,"points":827,"date":"2025-12-14","city":"Leiria","meet":"Campeonatos Nacionais de Juniores ..."},{"event":"200 Bruços","pool":"P50","time":152.4,"points":735,"date":"2016-03-11","city":"Oeiras","meet":"Campeonato Nacional Juvenis, ..."},{"event":"200 Bruços","pool":"P25","time":147.06,"points":731,"date":"2025-04-12","city":"Felgueiras","meet":"Meeting Internacional de ..."},{"event":"50 Mariposa","pool":"P50","time":27.39,"points":709,"date":"2024-07-12","city":"Oeiras","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"50 Mariposa","pool":"P25","time":26.9,"points":685,"date":"2025-12-20","city":"Quarteira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"100 Mariposa","pool":"P50","time":63.21,"points":644,"date":"2019-03-16","city":"Coimbra","meet":"Campeonato Interdistrital de ..."},{"event":"100 Mariposa","pool":"P25","time":60.36,"points":665,"date":"2019-11-30","city":"Sines","meet":"Campeonato Nacional Clubes ..."},{"event":"200 Mariposa","pool":"P50","time":164.38,"points":406,"date":"2012-03-11","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"200 Mariposa","pool":"P25","time":145.41,"points":552,"date":"2025-01-11","city":"Águas Santas","meet":"23.º Torneio Internacional ..."},{"event":"100 Estilos","pool":"P25","time":61.58,"points":716,"date":"2019-12-22","city":"Felgueiras","meet":"Campeonato Nacional Juniores e ..."},{"event":"200 Estilos","pool":"P50","time":139.84,"points":726,"date":"2025-07-25","city":"Coimbra","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"200 Estilos","pool":"P25","time":138.59,"points":675,"date":"2019-11-30","city":"Sines","meet":"Campeonato Nacional Clubes ..."},{"event":"400 Estilos","pool":"P50","time":315.78,"points":582,"date":"2012-03-10","city":"Coimbra","meet":"Campeonato Inter Distrital de ..."},{"event":"400 Estilos","pool":"P25","time":306.53,"points":578,"date":"2021-07-09","city":"Ponte da Barca","meet":"Campeonato Regional de Infantis, ..."}],"sw":[{"d":"2025-03-05","ev":"200 Bruços","pool":"P50","t":157.16,"ph":"Eliminatória","pl":9,"rp":152.4,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"50 Livres","pool":"P50","t":26.78,"ph":"Eliminatória","pl":11,"rp":25.25,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"50 Livres","pool":"P50","t":26.36,"ph":"Final B","pl":1,"rp":25.25,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-06","ev":"200 Bruços","pool":"P50","t":154.14,"ph":"Final B","pl":1,"rp":152.4,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"50 Bruços","pool":"P50","t":31.58,"ph":"Eliminatória","pl":3,"rp":30.73,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-07","ev":"50 Bruços","pool":"P50","t":31.36,"ph":"Final A","pl":3,"rp":30.73,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-09","ev":"100 Bruços","pool":"P50","t":71.48,"ph":"Eliminatória","pl":7,"rp":68.22,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-03-09","ev":"100 Bruços","pool":"P50","t":69.24,"ph":"Final A","pl":3,"rp":68.22,"comp":"Campeonato de España \"Open\" P50","city":"Sabadell","ctry":"Espanha"},{"d":"2025-12-02","ev":"100 Bruços","pool":"P25","t":66.7,"ph":"Eliminatória","pl":22,"rp":66.73,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"50 Bruços","pool":"P25","t":30.67,"ph":"Eliminatória","pl":24,"rp":30.21,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-05-30","ev":"50 Mariposa","pool":"P50","t":27.87,"ph":"Eliminatória","pl":24,"rp":27.39,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"50 Bruços","pool":"P50","t":31.99,"ph":"Eliminatória","pl":15,"rp":30.73,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"50 Bruços","pool":"P50","t":31.44,"ph":"Final B","pl":10,"rp":30.73,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-06-26","ev":"100 Bruços","pool":"P50","t":71.63,"ph":"Eliminatória","pl":43,"rp":68.22,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-27","ev":"50 Bruços","pool":"P50","t":31.04,"ph":"Eliminatória","pl":9,"rp":30.73,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-27","ev":"50 Bruços","pool":"P50","t":31.25,"ph":"Final B","pl":11,"rp":30.73,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-28","ev":"50 Livres","pool":"P50","t":26.34,"ph":"Eliminatória","pl":40,"rp":25.25,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-08-11","ev":"100 Bruços","pool":"P50","t":69.67,"ph":"Eliminatória","pl":31,"rp":68.22,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-14","ev":"50 Livres","pool":"P50","t":26,"ph":"Eliminatória","pl":40,"rp":25.25,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-15","ev":"50 Bruços","pool":"P50","t":30.99,"ph":"Eliminatória","pl":18,"rp":30.73,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-22","ev":"100 Bruços","pool":"P50","t":70.83,"ph":"Eliminatória","pl":12,"rp":68.22,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-24","ev":"50 Bruços","pool":"P50","t":31.48,"ph":"Eliminatória","pl":2,"rp":30.73,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-24","ev":"50 Bruços","pool":"P50","t":31.01,"ph":"Final A","pl":2,"rp":30.73,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"50 Livres","pool":"P50","t":26.12,"ph":"Eliminatória","pl":9,"rp":25.25,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]},{"n":"Vasco Alves Morgado","sex":"M","birth":"2005","club":"SAD","sr":"5091495","fetched":"2026-11-28T00:41:10.227Z","pb":[{"event":"50 Livres","pool":"P50","time":23.52,"points":702,"date":"2025-07-24","city":"Coimbra","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"50 Livres","pool":"P25","time":23.4,"points":615,"date":"2026-11-14","city":"Algés","meet":"Campeonatos Regionais Juvenis e ..."},{"event":"100 Livres","pool":"P50","time":50.99,"points":753,"date":"2026-03-30","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"100 Livres","pool":"P25","time":50.63,"points":694,"date":"2025-11-14","city":"Albufeira","meet":"XI Algarve International Meeting"},{"event":"200 Livres","pool":"P50","time":111.03,"points":775,"date":"2026-03-30","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"200 Livres","pool":"P25","time":108.03,"points":760,"date":"2025-12-21","city":"Quarteira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"400 Livres","pool":"P50","time":239.43,"points":775,"date":"2025-07-24","city":"Coimbra","meet":"Campeonato Nacional de Juvenis, ..."},{"event":"400 Livres","pool":"P25","time":231.14,"points":774,"date":"2025-12-20","city":"Quarteira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"800 Livres","pool":"P50","time":534.98,"points":603,"date":"2023-04-07","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"800 Livres","pool":"P25","time":504.95,"points":663,"date":"2026-06-20","city":"Algés","meet":"Torneio do 111º Aniv. do Sport ..."},{"event":"1500 Livres","pool":"P50","time":1010.09,"points":640,"date":"2023-04-07","city":"Oeiras","meet":"Campeonato Nacional Clubes ..."},{"event":"1500 Livres","pool":"P25","time":1128.31,"points":422,"date":"2019-11-23","city":"Algés","meet":"Campeonatos Absolutos de Lisboa PC ..."},{"event":"50 Costas","pool":"P50","time":29.41,"points":513,"date":"2024-06-21","city":"Vila Franca de Xira","meet":"Campeonatos de Juvenis e Absolutos ..."},{"event":"50 Costas","pool":"P25","time":28.14,"points":485,"date":"2024-11-03","city":"Portimão","meet":"4º Torneio Alexandre ..."},{"event":"100 Costas","pool":"P50","time":71.92,"points":369,"date":"2023-03-11","city":"Vila Franca de Xira","meet":"Campeonatos de Juvenis e Absolutos ..."},{"event":"100 Costas","pool":"P25","time":58.67,"points":553,"date":"2025-11-14","city":"Albufeira","meet":"XI Algarve International Meeting"},{"event":"200 Costas","pool":"P50","time":145.72,"points":453,"date":"2023-03-11","city":"Vila Franca de Xira","meet":"Campeonatos de Juvenis e Absolutos ..."},{"event":"200 Costas","pool":"P25","time":153.16,"points":323,"date":"2020-01-19","city":"Pinhal Novo","meet":"Festival de Janeiro de Infantis e ..."},{"event":"50 Bruços","pool":"P50","time":30.74,"points":601,"date":"2026-03-07","city":"Vila Franca de Xira","meet":"Campeonatos de Juvenis e Absolutos ..."},{"event":"50 Bruços","pool":"P25","time":32.35,"points":458,"date":"2024-11-16","city":"Algés","meet":"Campeonatos Regionais Juvenis e ..."},{"event":"100 Bruços","pool":"P50","time":71.92,"points":494,"date":"2022-03-11","city":"Vila Franca de Xira","meet":"Campeonatos de Inverno de Lisboa"},{"event":"100 Bruços","pool":"P25","time":68.41,"points":527,"date":"2024-11-16","city":"Algés","meet":"Campeonatos Regionais Juvenis e ..."},{"event":"200 Bruços","pool":"P50","time":163.68,"points":450,"date":"2022-07-03","city":"Vila Franca de Xira","meet":"Campeonatos de Verao de Lisboa"},{"event":"200 Bruços","pool":"P25","time":151.97,"points":486,"date":"2021-11-14","city":"Algés","meet":"Campeonatos Regionais Piscina ..."},{"event":"50 Mariposa","pool":"P50","time":24.29,"points":770,"date":"2026-03-30","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"50 Mariposa","pool":"P25","time":24.06,"points":695,"date":"2024-12-15","city":"Tomar","meet":"Campeonato Nacional Juniores e ..."},{"event":"100 Mariposa","pool":"P50","time":53.12,"points":806,"date":"2026-03-29","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"100 Mariposa","pool":"P25","time":51.96,"points":772,"date":"2025-12-04","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"200 Mariposa","pool":"P50","time":117.07,"points":837,"date":"2026-08-14","city":"Paris (FRA)","meet":"European Aquatics Championships"},{"event":"200 Mariposa","pool":"P25","time":115.94,"points":782,"date":"2025-12-06","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"100 Estilos","pool":"P25","time":55.4,"points":703,"date":"2025-12-03","city":"Lublin (POL)","meet":"European Aquatics Short Course ..."},{"event":"200 Estilos","pool":"P50","time":123.35,"points":762,"date":"2026-03-29","city":"Coimbra","meet":"Campeonato Nacional de JUN, Sub21 e ..."},{"event":"200 Estilos","pool":"P25","time":124.37,"points":670,"date":"2024-12-21","city":"Albufeira","meet":"Campeonatos Nacionais de Clubes ..."},{"event":"400 Estilos","pool":"P50","time":273.51,"points":696,"date":"2026-03-07","city":"Vila Franca de Xira","meet":"Campeonatos de Juvenis e Absolutos ..."},{"event":"400 Estilos","pool":"P25","time":269.2,"points":663,"date":"2023-12-10","city":"Leiria","meet":"Campeonato Nacional Juniores e ..."}],"sw":[{"d":"2025-07-17","ev":"200 Mariposa","pool":"P50","t":119.46,"ph":"Eliminatória","pl":14,"rp":119.16,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-07-17","ev":"200 Mariposa","pool":"P50","t":118.29,"ph":"Meia-Final","pl":12,"rp":119.16,"comp":"Jogos Mundiais Universitários","city":"Berlim","ctry":"Alemanha"},{"d":"2025-12-03","ev":"100 Estilos","pool":"P25","t":55.4,"ph":"Eliminatória","pl":34,"rp":55.94,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-04","ev":"100 Mariposa","pool":"P25","t":51.96,"ph":"Eliminatória","pl":32,"rp":53.64,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2025-12-06","ev":"200 Mariposa","pool":"P25","t":115.94,"ph":"Eliminatória","pl":20,"rp":117.37,"comp":"Campeonato da Europa de PC Abs","city":"Lublin","ctry":"Polónia"},{"d":"2026-05-27","ev":"50 Mariposa","pool":"P50","t":24.88,"ph":"Eliminatória","pl":44,"rp":24.29,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-27","ev":"200 Mariposa","pool":"P50","t":121.37,"ph":"Eliminatória","pl":9,"rp":117.18,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-27","ev":"200 Mariposa","pool":"P50","t":121.71,"ph":"Final B","pl":12,"rp":117.18,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-28","ev":"100 Mariposa","pool":"P50","t":54.09,"ph":"Eliminatória","pl":21,"rp":53.12,"comp":"International Swim Meeting Of Canet","city":"Canet","ctry":"França"},{"d":"2026-05-30","ev":"100 Mariposa","pool":"P50","t":54.57,"ph":"Eliminatória","pl":20,"rp":53.12,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"200 Mariposa","pool":"P50","t":121.79,"ph":"Eliminatória","pl":15,"rp":117.18,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-05-31","ev":"200 Mariposa","pool":"P50","t":121.61,"ph":"Final B","pl":12,"rp":117.18,"comp":"Trofeu Internacional Ciutat de Barcelona","city":"Barcelona","ctry":"Espanha"},{"d":"2026-06-26","ev":"100 Mariposa","pool":"P50","t":53.72,"ph":"Eliminatória","pl":27,"rp":53.12,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-27","ev":"200 Mariposa","pool":"P50","t":119.26,"ph":"Eliminatória","pl":9,"rp":117.18,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-27","ev":"200 Mariposa","pool":"P50","t":119.33,"ph":"Final B","pl":11,"rp":117.18,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-28","ev":"50 Mariposa","pool":"P50","t":24.67,"ph":"Eliminatória","pl":47,"rp":24.29,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-06-28","ev":"200 Livres","pool":"P50","t":114.59,"ph":"Eliminatória","pl":66,"rp":111.03,"comp":"62° Trofeo Settecolli","city":"Roma","ctry":"Itália"},{"d":"2026-08-12","ev":"100 Mariposa","pool":"P50","t":53.51,"ph":"Eliminatória","pl":44,"rp":53.12,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-14","ev":"200 Mariposa","pool":"P50","t":117.57,"ph":"Eliminatória","pl":15,"rp":117.18,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-14","ev":"200 Mariposa","pool":"P50","t":117.07,"ph":"Meia-Final","pl":15,"rp":117.18,"comp":"European Aquatics Championships 2026","city":"Paris","ctry":"França"},{"d":"2026-08-22","ev":"50 Mariposa","pool":"P50","t":24.53,"ph":"Eliminatória","pl":15,"rp":24.29,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"100 Mariposa","pool":"P50","t":53.77,"ph":"Eliminatória","pl":8,"rp":53.12,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-23","ev":"100 Mariposa","pool":"P50","t":53.5,"ph":"Final A","pl":8,"rp":53.12,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"200 Mariposa","pool":"P50","t":120.75,"ph":"Eliminatória","pl":7,"rp":117.07,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"},{"d":"2026-08-25","ev":"200 Mariposa","pool":"P50","t":118.08,"ph":"Final A","pl":4,"rp":117.07,"comp":"XX Jogos do Mediterrâneo – Taranto 2026","city":"Taranto","ctry":"Itália"}]}],"rn":{"M|50 Livres|P25":[21.15,"Diogo Matos Ribeiro","2025-12-13"],"M|50 Mariposa|P25":[22.48,"Diogo Matos Ribeiro","2025-12-14"],"M|50 Costas|P25":[23.35,"Alexis Manacas Santos","2021-12-18"],"M|50 Bruços|P25":[27.01,"Alexandre Ferreira Amorim","2024-04-14"],"M|100 Livres|P25":[46.55,"Diogo Matos Ribeiro","2024-12-15"],"M|100 Mariposa|P25":[50.12,"Diogo Matos Ribeiro","2024-12-14"],"M|100 Costas|P25":[50.82,"Gabriel José Lopes","2022-12-11"],"M|100 Estilos|P25":[52.73,"Alexis Manacas Santos","2019-12-07"],"M|100 Bruços|P25":[58.19,"Carlos Esteves Almeida","2012-11-22"],"M|4x50 Livres|P25":[86.91,"Miguel Duarte Nascimento, Miguel Henriques Marques, Diogo Santos Costa, Diogo Matos Ribeiro","2022-12-09"],"M|4x50 Estilos|P25":[96.67,"Diogo Santos Costa, Joao Soares Carneiro, Diogo Matos Ribeiro, Miguel Henriques Marques","2022-12-10"],"M|200 Livres|P25":[103.16,"Miguel Duarte Nascimento","2018-12-14"],"M|200 Costas|P25":[112.66,"Gabriel José Lopes","2018-12-16"],"M|200 Mariposa|P25":[113.39,"Diogo Filipe Carvalho","2009-12-12"],"M|200 Estilos|P25":[113.45,"Diogo Filipe Carvalho","2015-12-04"],"M|200 Bruços|P25":[125.59,"Carlos Esteves Almeida","2012-11-25"],"M|4x100 Livres|P25":[192.55,"Diogo Matos Ribeiro, Diogo Santos Costa, Gustavo Carvalhais Ribeiro, Miguel Duarte Nascimento","2024-12-15"],"M|4x100 Estilos|P25":[213.03,"Francisco Rogerio Santos, Francisco Robalo Quintas, Tiago Cunha Costa, Gustavo Carvalhais Ribeiro","2022-12-09"],"M|400 Livres|P25":[222.57,"Jose Paulo Lopes","2021-12-16"],"M|400 Estilos|P25":[245.87,"Gabriel José Lopes","2022-12-09"],"M|4x200 Livres|P25":[430.67,"Tiago Cunha Costa, Igor Araujo Mogne, Francisco Rogerio Santos, Alexis Manacas Santos","2018-12-22"],"M|800 Livres|P25":[461.51,"Jose Paulo Lopes","2024-01-14"],"M|1500 Livres|P25":[879.82,"Jose Paulo Lopes","2021-12-20"],"F|50 Livres|P25":[24.94,"Patricia Vilas Conceicao","2009-12-20"],"F|50 Mariposa|P25":[26.12,"Ana Margarida Guedes","2023-04-23"],"F|50 Costas|P25":[27.16,"Camila Rodrigues Rebelo","2025-12-06"],"F|50 Bruços|P25":[29.98,"Ana Pinho Rodrigues","2025-12-13"],"F|100 Livres|P25":[54.28,"Ema Jerónimo Conceição","2026-06-20"],"F|100 Costas|P25":[57.79,"Camila Rodrigues Rebelo","2025-12-04"],"F|100 Mariposa|P25":[57.93,"Mariana Pacheco Cunha","2025-12-16"],"F|100 Estilos|P25":[60.19,"Mariana Pacheco Cunha","2025-12-15"],"F|100 Bruços|P25":[66.41,"Ana Pinho Rodrigues","2025-12-14"],"F|4x50 Livres|P25":[102.92,"Laura Espinola Barbeiro, Maria Ferreira Moura, Carolina Pereira Viana, Anna Fomina","2025-12-15"],"F|4x50 Estilos|P25":[111.7,"Rafaela Gomes Azevedo, Cláudia Borges, Marta Joao Pires, Ema Jerónimo Conceição","2025-12-16"],"F|200 Livres|P25":[115.91,"Francisca Soares Martins","2025-04-12"],"F|200 Costas|P25":[123.51,"Camila Rodrigues Rebelo","2025-12-03"],"F|200 Mariposa|P25":[125.74,"Ana Catarina Monteiro","2018-12-12"],"F|200 Estilos|P25":[131.7,"Camila Rodrigues Rebelo","2024-12-14"],"F|200 Bruços|P25":[142.12,"Raquel Gomes Pereira","2019-06-29"],"F|4x100 Livres|P25":[222.27,"Laura Espinola Barbeito, Maria Ferreira Moura, Carolina Pereira Viana, Anna Fomina","2025-12-20"],"F|400 Livres|P25":[244.57,"Francisca Soares Martins","2023-12-10"],"F|4x100 Estilos|P25":[245.43,"Maelie Fonseca, Madalena Reis Cerdeira, Maria Ferreira Moura, Anna Fomina","2025-12-20"],"F|400 Estilos|P25":[276.19,"Victoria Kaminskaya","2017-12-13"],"F|4x200 Livres|P25":[483.35,"Leticia Maia Andre, Catarina Andrade Franco, Ema Jerónimo Conceição, Diana Margarida Durães","2023-12-22"],"F|800 Livres|P25":[500.97,"Diana Margarida Durães","2019-12-04"],"F|1500 Livres|P25":[955.19,"Diana Margarida Durães","2019-11-23"],"X|4x50 Livres|P25":[94.67,"André Ramos, Pedro Tigre, Laura Espinola Barbeiro, Anna Fomina","2025-12-15"],"X|4x50 Estilos|P25":[104.2,"Miguel Duarte Nascimento, Rebeca Antunes, Diogo Matos Ribeiro, Rita Barros Frischnecht","2025-12-14"],"X|4x100 Livres|P25":[218.72,"Pedro Miguel Santos, Ana Rita Ramos, Porfirio Braga Nunes, Rosa Maria Oliveira","2021-11-14"],"X|4x100 Estilos|P25":[238.31,"João Nogueira Costa, Alexandre Ferreira Amorim, Filipa Viamonte Fernandes, Ana Ines Fernandes","2021-11-14"],"M|50 Livres|P50":[21.59,"Diogo Matos Ribeiro","2026-08-16"],"M|50 Mariposa|P50":[22.68,"Diogo Matos Ribeiro","2026-08-10"],"M|50 Costas|P50":[25.25,"João Nogueira Costa","2025-04-04"],"M|50 Bruços|P50":[27.92,"Alexandre Ferreira Amorim","2025-04-15"],"M|100 Livres|P50":[47.98,"Diogo Matos Ribeiro","2023-03-31"],"M|100 Mariposa|P50":[51.17,"Diogo Matos Ribeiro","2024-02-17"],"M|100 Costas|P50":[53.71,"João Nogueira Costa","2023-07-24"],"M|100 Bruços|P50":[61.01,"Carlos Esteves Almeida","2013-07-28"],"M|4x50 Livres|P50":[89.8,"Miguel Duarte Nascimento, Miguel Henriques Marques, Diogo Lebre, Diogo Santos Costa","2022-07-27"],"M|4x50 Estilos|P50":[101.67,"Francisco Rogerio Santos, Francisco Robalo Quintas, Tiago Cunha Costa, Alexis Manacas Santos","2022-07-29"],"M|200 Livres|P50":[107.97,"Miguel Duarte Nascimento","2019-04-06"],"M|200 Mariposa|P50":[116.17,"Pedro Diogo Oliveira","2009-07-28"],"M|200 Costas|P50":[117.06,"Francisco Rogerio Santos","2021-06-06"],"M|200 Estilos|P50":[118.19,"Alexis Manacas Santos","2019-04-06"],"M|200 Bruços|P50":[131.92,"Gabriel José Lopes","2022-08-13"],"M|4x100 Livres|P50":[200.92,"Miguel Henriques Marques, Diogo Matos Ribeiro, Diogo Santos Costa, Miguel Duarte Nascimento","2023-04-06"],"M|4x100 Estilos|P50":[221.31,"Tomás Maia Januário, Carlos Daniel Nunes, Diogo Matos Ribeiro, Gustavo Carvalhais Ribeiro","2026-03-31"],"M|400 Livres|P50":[230.56,"Jose Paulo Lopes","2021-06-06"],"M|400 Estilos|P50":[255.84,"Alexis Manacas Santos","2016-08-06"],"M|4x200 Livres|P50":[446.26,"Alexis Manacas Santos, Tiago Cunha Costa, Francisco Rogerio Santos, Igor Araujo Mogne","2019-04-14"],"M|800 Livres|P50":[472.68,"Jose Paulo Lopes","2021-05-22"],"M|1500 Livres|P50":[915.12,"Guilherme Filipe Pina","2017-03-30"],"F|50 Livres|P50":[25.25,"Ana Pinho Rodrigues","2023-03-30"],"F|50 Mariposa|P50":[26.58,"Ana Margarida Guedes","2021-06-06"],"F|50 Costas|P50":[28.24,"Rafaela Gomes Azevedo","2021-12-23"],"F|50 Bruços|P50":[30.73,"Ana Pinho Rodrigues","2023-06-10"],"F|100 Livres|P50":[55.3,"Francisca Soares Martins","2026-07-26"],"F|100 Mariposa|P50":[58.76,"Sara Freitas Oliveira","2010-08-12"],"F|100 Costas|P50":[59.9,"Camila Rodrigues Rebelo","2026-08-14"],"F|100 Bruços|P50":[68.22,"Ana Pinho Rodrigues","2023-06-11"],"F|4x50 Livres|P50":[106.22,"Marta Vieira Marinho, Sara Beatriz Loureiro, Alexandra Paiva Oliveira, Sara Freitas Oliveira","2011-04-01"],"F|4x50 Estilos|P50":[116.39,"Rafaela Gomes Azevedo, Raquel Gomes Pereira, Rita Frischknecht, Ana Reis Sousa","2019-08-03"],"F|200 Livres|P50":[117.56,"Francisca Soares Martins","2026-08-12"],"F|200 Costas|P50":[127.62,"Camila Rodrigues Rebelo","2026-08-11"],"F|200 Mariposa|P50":[128.03,"Ana Catarina Monteiro","2018-08-06"],"F|200 Estilos|P50":[133.87,"Victoria Kaminskaya","2017-04-10"],"F|200 Bruços|P50":[145.67,"Victoria Kaminskaya","2019-07-25"],"F|4x100 Livres|P50":[230.23,"Maria Ferreira Moura, Carolina Pereira Viana, Laura Espinola Barbeito, Anna Fomina","2026-03-30"],"F|400 Livres|P50":[246.93,"Francisca Soares Martins","2026-08-16"],"F|4x100 Estilos|P50":[252.94,"Maria Ferreira Moura, Madalena Reis Cerdeira, Laura Espinola Barbeito, Anna Fomina","2026-03-31"],"F|400 Estilos|P50":[280.11,"Victoria Kaminskaya","2017-04-09"],"F|4x200 Livres|P50":[498.33,"Catarina Andrade Franco, Diana Margarida Durães, Maria Leonor Coelho, Ema Jerónimo Conceição","2024-04-04"],"F|800 Livres|P50":[509.33,"Diana Margarida Durães","2018-06-23"],"F|1500 Livres|P50":[975.12,"Diana Margarida Durães","2020-02-09"],"X|4x50 Livres|P50":[100.79,"Paulo Tiago Vales, Filipe Manso Laranjo, Ana Margarida Guedes, Ana Pinho Rodrigues","2026-06-06"],"X|4x50 Estilos|P50":[110.71,"Camila Rodrigues Rebelo, Gabriel José Lopes, Inês Jacinto Henriques, Afonso Filipe Costa","2023-02-04"],"X|4x100 Livres|P50":[218.41,"André Ramos, Pedro Tigre, Laura Espinola Barbeito, Anna Fomina","2026-05-30"],"X|4x100 Estilos|P50":[237.26,"Francisco Rogerio Santos, Francisco Robalo Quintas, Maria Ferreira Moura, Rita Frischknecht","2024-04-05"]},"std":{"bud":{"label":"Mundial Budapeste 2027","window":["2026-03-02","2027-06-20"],"pools":["P50"],"levels":["A","B"],"t":{"M|50 Livres|P50":{"A":21.91,"B":22.68},"M|100 Livres|P50":{"A":48.33,"B":50.02},"M|200 Livres|P50":{"A":106.67,"B":110.4},"M|400 Livres|P50":{"A":227.57,"B":235.53},"M|800 Livres|P50":{"A":468.66,"B":485.06},"M|1500 Livres|P50":{"A":901.89,"B":933.46},"M|50 Costas|P50":{"A":24.89,"B":25.76},"M|100 Costas|P50":{"A":53.78,"B":55.66},"M|200 Costas|P50":{"A":117.1,"B":121.2},"M|50 Bruços|P50":{"A":27.2,"B":28.15},"M|100 Bruços|P50":{"A":59.75,"B":61.84},"M|200 Bruços|P50":{"A":130.32,"B":134.88},"M|50 Mariposa|P50":{"A":23.28,"B":24.09},"M|100 Mariposa|P50":{"A":51.58,"B":53.39},"M|200 Mariposa|P50":{"A":116.35,"B":120.42},"M|200 Estilos|P50":{"A":119.05,"B":123.22},"M|400 Estilos|P50":{"A":256.91,"B":265.9},"F|50 Livres|P50":{"A":24.86,"B":25.73},"F|100 Livres|P50":{"A":54.25,"B":56.15},"F|200 Livres|P50":{"A":118.23,"B":122.37},"F|400 Livres|P50":{"A":250.23,"B":258.99},"F|800 Livres|P50":{"A":514.62,"B":532.63},"F|1500 Livres|P50":{"A":984.56,"B":1019.02},"F|50 Costas|P50":{"A":27.97,"B":28.95},"F|100 Costas|P50":{"A":60.46,"B":62.58},"F|200 Costas|P50":{"A":130.35,"B":134.91},"F|50 Bruços|P50":{"A":30.75,"B":31.83},"F|100 Bruços|P50":{"A":66.87,"B":69.21},"F|200 Bruços|P50":{"A":145.91,"B":151.02},"F|50 Mariposa|P50":{"A":25.97,"B":26.88},"F|100 Mariposa|P50":{"A":58.31,"B":60.35},"F|200 Mariposa|P50":{"A":129.21,"B":133.73},"F|200 Estilos|P50":{"A":132.29,"B":136.92},"F|400 Estilos|P50":{"A":283.06,"B":292.97}},"src":"Tabela de mínimos de qualificação (Drive: budapest2027_minimos_v2.html)"},"fpn":{"label":"Tabela de mínimos FPN 2025/26","levels":{"SEN":["SEN-A","SEN-B","SEN-C"],"SUB23":["SUB23 A","SUB23 B","SUB23 C"],"JUN":["JUN A","JUN B","JUN C"]},"t":{"M|50 Livres|P50":{"SEN-A":22.26,"SEN-B":22.44,"SEN-C":22.63,"SUB23 A":22.53,"SUB23 B":22.72,"SUB23 C":22.92,"JUN A":23.34,"JUN B":23.56,"JUN C":23.79,"JUV A":24.03,"JUV B":24.27,"JUV C":24.53,"PA-SUB23":23.13,"PA-JUN":23.91,"PA-JUV":24.8},"M|100 Livres|P50":{"SEN-A":49.09,"SEN-B":49.48,"SEN-C":49.89,"SUB23 A":49.69,"SUB23 B":50.1,"SUB23 C":50.53,"JUN A":51.43,"JUN B":51.91,"JUN C":52.4,"JUV A":52.91,"JUV B":53.45,"JUV C":54.0,"PA-SUB23":50.97,"PA-JUN":52.65,"PA-JUV":54.58},"M|200 Livres|P50":{"SEN-A":107.91,"SEN-B":108.78,"SEN-C":109.67,"SUB23 A":109.22,"SUB23 B":110.13,"SUB23 C":111.07,"JUN A":113.05,"JUN B":114.1,"JUN C":115.18,"JUV A":116.31,"JUV B":117.48,"JUV C":118.7,"PA-SUB23":112.04,"PA-JUN":115.74,"PA-JUV":119.98},"M|400 Livres|P50":{"SEN-A":230.06,"SEN-B":231.84,"SEN-C":233.68,"SUB23 A":232.75,"SUB23 B":234.62,"SUB23 C":236.55,"JUN A":240.61,"JUN B":242.75,"JUN C":244.96,"JUV A":247.26,"JUV B":249.65,"JUV C":252.13,"PA-SUB23":238.55,"PA-JUN":246.1,"PA-JUV":254.71},"M|800 Livres|P50":{"SEN-A":476.09,"SEN-B":479.85,"SEN-C":483.74,"SUB23 A":481.78,"SUB23 B":485.73,"SUB23 C":489.81,"JUN A":498.41,"JUN B":502.94,"JUN C":507.65,"JUV A":512.53,"JUV B":517.61,"JUV C":522.89,"PA-SUB23":494.04,"PA-JUN":510.07,"PA-JUV":528.4},"M|1500 Livres|P50":{"SEN-A":914.71,"SEN-B":921.89,"SEN-C":929.31,"SUB23 A":925.57,"SUB23 B":933.1,"SUB23 C":940.89,"JUN A":957.27,"JUN B":965.91,"JUN C":974.87,"JUV A":984.16,"JUV B":993.83,"JUV C":1003.88,"PA-SUB23":948.94,"PA-JUN":979.47,"PA-JUV":1014.35},"M|50 Costas|P50":{"SEN-A":25.14,"SEN-B":25.35,"SEN-C":25.56,"SUB23 A":25.45,"SUB23 B":25.67,"SUB23 C":25.9,"JUN A":26.37,"JUN B":26.62,"JUN C":26.89,"JUV A":27.16,"JUV B":27.44,"JUV C":27.74,"PA-SUB23":26.13,"PA-JUN":27.02,"PA-JUV":28.05},"M|100 Costas|P50":{"SEN-A":54.51,"SEN-B":54.95,"SEN-C":55.4,"SUB23 A":55.17,"SUB23 B":55.63,"SUB23 C":56.1,"JUN A":57.09,"JUN B":57.62,"JUN C":58.16,"JUV A":58.73,"JUV B":59.32,"JUV C":59.93,"PA-SUB23":56.59,"PA-JUN":58.45,"PA-JUV":60.57},"M|200 Costas|P50":{"SEN-A":119.37,"SEN-B":120.35,"SEN-C":121.37,"SUB23 A":120.86,"SUB23 B":121.89,"SUB23 C":122.95,"JUN A":125.21,"JUN B":126.4,"JUN C":127.64,"JUV A":128.93,"JUV B":130.27,"JUV C":131.67,"PA-SUB23":124.06,"PA-JUN":128.28,"PA-JUV":133.13},"M|50 Bruços|P50":{"SEN-A":27.48,"SEN-B":27.7,"SEN-C":27.93,"SUB23 A":27.82,"SUB23 B":28.05,"SUB23 C":28.29,"JUN A":28.79,"JUN B":29.06,"JUN C":29.34,"JUV A":29.63,"JUV B":29.93,"JUV C":30.24,"PA-SUB23":28.54,"PA-JUN":29.48,"PA-JUV":30.57},"M|100 Bruços|P50":{"SEN-A":60.43,"SEN-B":60.92,"SEN-C":61.42,"SUB23 A":61.17,"SUB23 B":61.68,"SUB23 C":62.22,"JUN A":63.34,"JUN B":63.94,"JUN C":64.55,"JUV A":65.2,"JUV B":65.86,"JUV C":66.56,"PA-SUB23":62.77,"PA-JUN":64.87,"PA-JUV":67.29},"M|200 Bruços|P50":{"SEN-A":131.65,"SEN-B":132.68,"SEN-C":133.74,"SUB23 A":133.0,"SUB23 B":134.28,"SUB23 C":135.4,"JUN A":137.75,"JUN B":138.98,"JUN C":140.26,"JUV A":141.59,"JUV B":142.98,"JUV C":144.42,"PA-SUB23":136.55,"PA-JUN":140.92,"PA-JUV":145.91},"M|50 Mariposa|P50":{"SEN-A":23.61,"SEN-B":23.8,"SEN-C":24.0,"SUB23 A":23.9,"SUB23 B":24.1,"SUB23 C":24.31,"JUN A":24.74,"JUN B":24.98,"JUN C":25.21,"JUV A":25.46,"JUV B":25.72,"JUV C":25.99,"PA-SUB23":24.52,"PA-JUN":25.34,"PA-JUV":26.27},"M|100 Mariposa|P50":{"SEN-A":52.38,"SEN-B":52.81,"SEN-C":53.24,"SUB23 A":53.02,"SUB23 B":53.47,"SUB23 C":53.92,"JUN A":54.89,"JUN B":55.4,"JUN C":55.93,"JUV A":56.48,"JUV B":57.05,"JUV C":57.65,"PA-SUB23":54.4,"PA-JUN":56.2,"PA-JUV":58.27},"M|200 Mariposa|P50":{"SEN-A":117.62,"SEN-B":118.59,"SEN-C":119.58,"SUB23 A":119.08,"SUB23 B":120.1,"SUB23 C":121.15,"JUN A":123.36,"JUN B":124.53,"JUN C":125.75,"JUV A":127.02,"JUV B":128.34,"JUV C":129.71,"PA-SUB23":122.23,"PA-JUN":126.38,"PA-JUV":131.15},"M|200 Estilos|P50":{"SEN-A":118.36,"SEN-B":119.29,"SEN-C":120.25,"SUB23 A":119.77,"SUB23 B":120.74,"SUB23 C":121.75,"JUN A":123.87,"JUN B":124.98,"JUN C":126.14,"JUV A":127.34,"JUV B":128.59,"JUV C":129.89,"PA-SUB23":122.79,"PA-JUN":126.74,"PA-JUV":131.25},"M|400 Estilos|P50":{"SEN-A":256.42,"SEN-B":258.47,"SEN-C":260.59,"SUB23 A":259.52,"SUB23 B":261.68,"SUB23 C":263.91,"JUN A":268.61,"JUN B":271.09,"JUN C":273.66,"JUV A":276.33,"JUV B":279.11,"JUV C":282.01,"PA-SUB23":266.22,"PA-JUN":274.98,"PA-JUV":285.03},"F|50 Livres|P50":{"SEN-A":25.08,"SEN-B":25.28,"SEN-C":25.49,"SUB23 A":25.39,"SUB23 B":25.6,"SUB23 C":25.82,"JUN A":26.29,"JUN B":26.54,"JUN C":26.79,"JUV A":27.06,"JUV B":27.33,"JUV C":27.62,"PA-SUB23":26.05,"PA-JUN":26.92,"PA-JUV":27.92},"F|100 Livres|P50":{"SEN-A":54.43,"SEN-B":54.86,"SEN-C":55.3,"SUB23 A":55.08,"SUB23 B":55.53,"SUB23 C":56.0,"JUN A":56.98,"JUN B":57.5,"JUN C":58.03,"JUV A":58.59,"JUV B":59.17,"JUV C":59.77,"PA-SUB23":56.48,"PA-JUN":58.31,"PA-JUV":60.4},"F|200 Livres|P50":{"SEN-A":119.1,"SEN-B":120.06,"SEN-C":121.06,"SUB23 A":120.56,"SUB23 B":121.57,"SUB23 C":122.62,"JUN A":124.83,"JUN B":126.0,"JUN C":127.21,"JUV A":128.47,"JUV B":129.78,"JUV C":131.14,"PA-SUB23":123.7,"PA-JUN":127.83,"PA-JUV":132.57},"F|400 Livres|P50":{"SEN-A":250.6,"SEN-B":252.69,"SEN-C":254.84,"SUB23 A":253.75,"SUB23 B":255.94,"SUB23 C":258.21,"JUN A":263.0,"JUN B":265.53,"JUN C":268.16,"JUV A":270.9,"JUV B":273.75,"JUV C":276.73,"PA-SUB23":260.56,"PA-JUN":269.51,"PA-JUV":279.85},"F|800 Livres|P50":{"SEN-A":513.91,"SEN-B":518.07,"SEN-C":522.38,"SUB23 A":520.21,"SUB23 B":524.58,"SUB23 C":529.11,"JUN A":538.65,"JUN B":543.69,"JUN C":548.92,"JUV A":554.36,"JUV B":560.03,"JUV C":565.93,"PA-SUB23":533.79,"PA-JUN":551.62,"PA-JUV":572.09},"F|1500 Livres|P50":{"SEN-A":984.65,"SEN-B":992.82,"SEN-C":1001.27,"SUB23 A":997.01,"SUB23 B":1005.6,"SUB23 C":1014.5,"JUN A":1033.29,"JUN B":1043.22,"JUN C":1053.54,"JUV A":1064.29,"JUV B":1075.49,"JUV C":1087.17,"PA-SUB23":1023.72,"PA-JUN":1058.86,"PA-JUV":1099.38},"F|50 Costas|P50":{"SEN-A":28.58,"SEN-B":28.81,"SEN-C":29.06,"SUB23 A":28.93,"SUB23 B":29.18,"SUB23 C":29.43,"JUN A":29.97,"JUN B":30.25,"JUN C":30.55,"JUV A":30.85,"JUV B":31.17,"JUV C":31.5,"PA-SUB23":29.7,"PA-JUN":30.7,"PA-JUV":31.85},"F|100 Costas|P50":{"SEN-A":60.95,"SEN-B":61.45,"SEN-C":61.97,"SUB23 A":61.7,"SUB23 B":62.23,"SUB23 C":62.78,"JUN A":63.93,"JUN B":64.54,"JUN C":65.17,"JUV A":65.83,"JUV B":66.51,"JUV C":67.23,"PA-SUB23":63.34,"PA-JUN":65.5,"PA-JUV":67.97},"F|200 Costas|P50":{"SEN-A":132.43,"SEN-B":133.54,"SEN-C":134.7,"SUB23 A":134.12,"SUB23 B":135.29,"SUB23 C":136.51,"JUN A":139.08,"JUN B":140.44,"JUN C":141.86,"JUV A":143.34,"JUV B":144.88,"JUV C":146.49,"PA-SUB23":137.77,"PA-JUN":142.59,"PA-JUV":148.17},"F|50 Bruços|P50":{"SEN-A":31.19,"SEN-B":31.45,"SEN-C":31.72,"SUB23 A":31.58,"SUB23 B":31.86,"SUB23 C":32.14,"JUN A":32.73,"JUN B":33.05,"JUN C":33.37,"JUV A":33.72,"JUV B":34.07,"JUV C":34.44,"PA-SUB23":32.43,"PA-JUN":33.54,"PA-JUV":34.83},"F|100 Bruços|P50":{"SEN-A":67.72,"SEN-B":68.26,"SEN-C":68.82,"SUB23 A":68.54,"SUB23 B":69.11,"SUB23 C":69.69,"JUN A":70.93,"JUN B":71.58,"JUN C":72.25,"JUV A":72.96,"JUV B":73.69,"JUV C":74.45,"PA-SUB23":70.3,"PA-JUN":72.6,"PA-JUV":75.24},"F|200 Bruços|P50":{"SEN-A":146.18,"SEN-B":147.37,"SEN-C":148.59,"SUB23 A":147.97,"SUB23 B":149.22,"SUB23 C":150.52,"JUN A":153.24,"JUN B":154.68,"JUN C":156.18,"JUV A":157.73,"JUV B":159.35,"JUV C":161.03,"PA-SUB23":151.85,"PA-JUN":156.94,"PA-JUV":162.8},"F|50 Mariposa|P50":{"SEN-A":26.41,"SEN-B":26.64,"SEN-C":26.87,"SUB23 A":26.75,"SUB23 B":26.99,"SUB23 C":27.24,"JUN A":27.76,"JUN B":28.04,"JUN C":28.33,"JUV A":28.63,"JUV B":28.94,"JUV C":29.27,"PA-SUB23":27.5,"PA-JUN":28.48,"PA-JUV":29.61},"F|100 Mariposa|P50":{"SEN-A":58.12,"SEN-B":58.6,"SEN-C":59.09,"SUB23 A":58.84,"SUB23 B":59.34,"SUB23 C":59.86,"JUN A":60.95,"JUN B":61.52,"JUN C":62.12,"JUV A":62.74,"JUV B":63.39,"JUV C":64.07,"PA-SUB23":60.39,"PA-JUN":62.43,"PA-JUV":64.77},"F|200 Mariposa|P50":{"SEN-A":130.5,"SEN-B":131.59,"SEN-C":132.72,"SUB23 A":132.15,"SUB23 B":133.29,"SUB23 C":134.48,"JUN A":136.98,"JUN B":138.3,"JUN C":139.68,"JUV A":141.11,"JUV B":142.61,"JUV C":144.17,"PA-SUB23":135.71,"PA-JUN":140.39,"PA-JUV":145.8},"F|200 Estilos|P50":{"SEN-A":133.06,"SEN-B":134.13,"SEN-C":135.24,"SUB23 A":134.68,"SUB23 B":135.8,"SUB23 C":136.97,"JUN A":139.41,"JUN B":140.7,"JUN C":142.04,"JUV A":143.44,"JUV B":144.89,"JUV C":146.4,"PA-SUB23":138.17,"PA-JUN":142.73,"PA-JUV":147.97},"F|400 Estilos|P50":{"SEN-A":282.25,"SEN-B":284.6,"SEN-C":287.03,"SUB23 A":285.81,"SUB23 B":288.27,"SUB23 C":290.83,"JUN A":296.23,"JUN B":299.09,"JUN C":302.06,"JUV A":305.15,"JUV B":308.37,"JUV C":311.73,"PA-SUB23":293.48,"PA-JUN":303.58,"PA-JUV":315.24},"M|50 Livres|P25":{"SEN-A":21.46,"SEN-B":21.63,"SEN-C":21.82,"SUB23 A":21.72,"SUB23 B":21.91,"SUB23 C":22.1,"JUN A":22.5,"JUN B":22.71,"JUN C":22.93,"JUV A":23.16,"JUV B":23.4,"JUV C":23.65,"PA-SUB23":22.3,"PA-JUN":23.05,"PA-JUV":23.91},"M|100 Livres|P25":{"SEN-A":46.95,"SEN-B":47.32,"SEN-C":47.7,"SUB23 A":47.51,"SUB23 B":47.89,"SUB23 C":48.28,"JUN A":49.12,"JUN B":49.55,"JUN C":50.01,"JUV A":50.48,"JUV B":50.97,"JUV C":51.48,"PA-SUB23":48.69,"PA-JUN":50.24,"PA-JUV":52.01},"M|200 Livres|P25":{"SEN-A":105.13,"SEN-B":105.97,"SEN-C":106.84,"SUB23 A":106.41,"SUB23 B":107.29,"SUB23 C":108.21,"JUN A":110.14,"JUN B":111.15,"JUN C":112.21,"JUV A":113.31,"JUV B":114.45,"JUV C":115.64,"PA-SUB23":109.15,"PA-JUN":112.75,"PA-JUV":116.88},"M|400 Livres|P25":{"SEN-A":222.01,"SEN-B":223.73,"SEN-C":225.5,"SUB23 A":224.61,"SUB23 B":226.41,"SUB23 C":228.28,"JUN A":232.19,"JUN B":234.25,"JUN C":236.39,"JUV A":238.61,"JUV B":240.91,"JUV C":243.31,"PA-SUB23":230.2,"PA-JUN":237.49,"PA-JUV":245.8},"M|800 Livres|P25":{"SEN-A":466.93,"SEN-B":470.62,"SEN-C":474.43,"SUB23 A":472.51,"SUB23 B":476.38,"SUB23 C":480.39,"JUN A":488.82,"JUN B":493.27,"JUN C":497.88,"JUV A":502.67,"JUV B":507.65,"JUV C":512.83,"PA-SUB23":484.53,"PA-JUN":500.25,"PA-JUV":518.23},"M|1500 Livres|P25":{"SEN-A":889.34,"SEN-B":896.32,"SEN-C":903.51,"SUB23 A":899.89,"SUB23 B":907.2,"SUB23 C":914.76,"JUN A":930.67,"JUN B":939.05,"JUN C":947.75,"JUV A":956.77,"JUV B":966.15,"JUV C":975.91,"PA-SUB23":922.58,"PA-JUN":952.22,"PA-JUV":986.07},"M|50 Costas|P25":{"SEN-A":23.6,"SEN-B":23.79,"SEN-C":23.99,"SUB23 A":23.89,"SUB23 B":24.1,"SUB23 C":24.31,"JUN A":24.75,"JUN B":24.99,"JUN C":25.24,"JUV A":25.49,"JUV B":25.76,"JUV C":26.03,"PA-SUB23":24.53,"PA-JUN":25.36,"PA-JUV":26.32},"M|100 Costas|P25":{"SEN-A":51.06,"SEN-B":51.46,"SEN-C":51.88,"SUB23 A":51.67,"SUB23 B":52.1,"SUB23 C":52.54,"JUN A":53.48,"JUN B":53.97,"JUN C":54.48,"JUV A":55.01,"JUV B":55.56,"JUV C":56.13,"PA-SUB23":53.0,"PA-JUN":54.74,"PA-JUV":56.73},"M|200 Costas|P25":{"SEN-A":112.66,"SEN-B":113.59,"SEN-C":114.55,"SUB23 A":114.06,"SUB23 B":115.04,"SUB23 C":116.05,"JUN A":118.17,"JUN B":119.3,"JUN C":120.47,"JUV A":121.68,"JUV B":122.95,"JUV C":124.27,"PA-SUB23":117.09,"PA-JUN":121.07,"PA-JUV":125.64},"M|50 Bruços|P25":{"SEN-A":26.41,"SEN-B":26.62,"SEN-C":26.84,"SUB23 A":26.73,"SUB23 B":26.96,"SUB23 C":27.19,"JUN A":27.67,"JUN B":27.93,"JUN C":28.2,"JUV A":28.47,"JUV B":28.76,"JUV C":29.06,"PA-SUB23":27.43,"PA-JUN":28.33,"PA-JUV":29.37},"M|100 Bruços|P25":{"SEN-A":58.73,"SEN-B":59.2,"SEN-C":59.7,"SUB23 A":59.45,"SUB23 B":59.95,"SUB23 C":60.47,"JUN A":61.56,"JUN B":62.14,"JUN C":62.74,"JUV A":63.36,"JUV B":64.01,"JUV C":64.69,"PA-SUB23":61.01,"PA-JUN":63.05,"PA-JUV":65.39},"M|200 Bruços|P25":{"SEN-A":126.06,"SEN-B":127.05,"SEN-C":128.07,"SUB23 A":127.56,"SUB23 B":128.59,"SUB23 C":129.66,"JUN A":131.91,"JUN B":133.09,"JUN C":134.32,"JUV A":135.59,"JUV B":136.92,"JUV C":138.29,"PA-SUB23":130.76,"PA-JUN":134.95,"PA-JUV":139.73},"M|50 Mariposa|P25":{"SEN-A":23.05,"SEN-B":23.24,"SEN-C":23.43,"SUB23 A":23.33,"SUB23 B":23.53,"SUB23 C":23.73,"JUN A":24.16,"JUN B":24.38,"JUN C":24.61,"JUV A":24.86,"JUV B":25.11,"JUV C":25.37,"PA-SUB23":23.94,"PA-JUN":24.73,"PA-JUV":25.65},"M|100 Mariposa|P25":{"SEN-A":50.51,"SEN-B":50.91,"SEN-C":51.33,"SUB23 A":51.12,"SUB23 B":51.54,"SUB23 C":51.98,"JUN A":52.91,"JUN B":53.4,"JUN C":53.9,"JUV A":54.43,"JUV B":54.98,"JUV C":55.55,"PA-SUB23":52.44,"PA-JUN":54.16,"PA-JUV":56.14},"M|200 Mariposa|P25":{"SEN-A":113.9,"SEN-B":114.83,"SEN-C":115.8,"SUB23 A":115.31,"SUB23 B":116.3,"SUB23 C":117.31,"JUN A":119.46,"JUN B":120.59,"JUN C":121.77,"JUV A":123.0,"JUV B":124.28,"JUV C":125.61,"PA-SUB23":118.37,"PA-JUN":122.38,"PA-JUV":127.0},"M|100 Estilos|P25":{"SEN-A":53.06,"SEN-B":53.51,"SEN-C":53.98,"SUB23 A":53.74,"SUB23 B":54.22,"SUB23 C":54.71,"JUN A":55.74,"JUN B":56.29,"JUN C":56.86,"JUV A":57.45,"JUV B":58.08,"JUV C":58.72,"PA-SUB23":55.21,"PA-JUN":57.16,"PA-JUV":59.4},"M|200 Estilos|P25":{"SEN-A":115.14,"SEN-B":116.05,"SEN-C":116.98,"SUB23 A":116.51,"SUB23 B":117.46,"SUB23 C":118.44,"JUN A":120.5,"JUN B":121.58,"JUN C":122.71,"JUV A":123.88,"JUV B":125.09,"JUV C":126.36,"PA-SUB23":119.45,"PA-JUN":123.29,"PA-JUV":127.67},"M|400 Estilos|P25":{"SEN-A":248.29,"SEN-B":250.28,"SEN-C":252.33,"SUB23 A":251.29,"SUB23 B":253.38,"SUB23 C":255.54,"JUN A":260.09,"JUN B":262.49,"JUN C":264.98,"JUV A":267.57,"JUV B":270.26,"JUV C":273.07,"PA-SUB23":257.77,"PA-JUN":266.26,"PA-JUV":275.99},"F|50 Livres|P25":{"SEN-A":24.36,"SEN-B":24.55,"SEN-C":24.76,"SUB23 A":24.66,"SUB23 B":24.86,"SUB23 C":25.08,"JUN A":25.53,"JUN B":25.77,"JUN C":26.02,"JUV A":26.28,"JUV B":26.55,"JUV C":26.83,"PA-SUB23":25.3,"PA-JUN":26.15,"PA-JUV":27.12},"F|100 Livres|P25":{"SEN-A":52.89,"SEN-B":53.31,"SEN-C":53.74,"SUB23 A":53.53,"SUB23 B":53.96,"SUB23 C":54.42,"JUN A":55.37,"JUN B":55.87,"JUN C":56.4,"JUV A":56.94,"JUV B":57.5,"JUV C":58.09,"PA-SUB23":54.89,"PA-JUN":56.66,"PA-JUV":58.7},"F|200 Livres|P25":{"SEN-A":116.39,"SEN-B":117.31,"SEN-C":118.27,"SUB23 A":117.79,"SUB23 B":118.76,"SUB23 C":119.77,"JUN A":121.88,"JUN B":123.0,"JUN C":124.16,"JUV A":125.36,"JUV B":126.61,"JUV C":127.91,"PA-SUB23":120.81,"PA-JUN":124.75,"PA-JUV":129.27},"F|400 Livres|P25":{"SEN-A":247.52,"SEN-B":249.58,"SEN-C":251.7,"SUB23 A":250.63,"SUB23 B":252.79,"SUB23 C":255.03,"JUN A":259.76,"JUN B":262.26,"JUN C":264.86,"JUV A":267.56,"JUV B":270.38,"JUV C":273.33,"PA-SUB23":257.35,"PA-JUN":266.2,"PA-JUV":276.4},"F|800 Livres|P25":{"SEN-A":506.84,"SEN-B":510.95,"SEN-C":515.2,"SUB23 A":513.06,"SUB23 B":517.37,"SUB23 C":521.84,"JUN A":531.26,"JUN B":536.23,"JUN C":541.39,"JUV A":546.76,"JUV B":552.35,"JUV C":558.17,"PA-SUB23":526.46,"PA-JUN":544.05,"PA-JUV":564.25},"F|1500 Livres|P25":{"SEN-A":971.56,"SEN-B":979.62,"SEN-C":987.96,"SUB23 A":983.75,"SUB23 B":992.23,"SUB23 C":1001.01,"JUN A":1019.54,"JUN B":1029.35,"JUN C":1039.53,"JUV A":1050.14,"JUV B":1061.19,"JUV C":1072.72,"PA-SUB23":1010.11,"PA-JUN":1044.78,"PA-JUV":1084.77},"F|50 Costas|P25":{"SEN-A":26.86,"SEN-B":27.08,"SEN-C":27.31,"SUB23 A":27.19,"SUB23 B":27.42,"SUB23 C":27.66,"JUN A":28.16,"JUN B":28.43,"JUN C":28.71,"JUV A":28.99,"JUV B":29.29,"JUV C":29.6,"PA-SUB23":27.91,"PA-JUN":28.85,"PA-JUV":29.93},"F|100 Costas|P25":{"SEN-A":58.34,"SEN-B":58.82,"SEN-C":59.31,"SUB23 A":59.06,"SUB23 B":59.56,"SUB23 C":60.08,"JUN A":61.16,"JUN B":61.74,"JUN C":62.34,"JUV A":62.96,"JUV B":63.6,"JUV C":64.28,"PA-SUB23":60.61,"PA-JUN":62.64,"PA-JUV":64.98},"F|200 Costas|P25":{"SEN-A":127.91,"SEN-B":128.99,"SEN-C":130.1,"SUB23 A":129.54,"SUB23 B":130.68,"SUB23 C":131.85,"JUN A":134.34,"JUN B":135.65,"JUN C":137.02,"JUV A":138.45,"JUV B":139.94,"JUV C":141.49,"PA-SUB23":133.07,"PA-JUN":137.73,"PA-JUV":143.11},"F|50 Bruços|P25":{"SEN-A":30.34,"SEN-B":30.59,"SEN-C":30.85,"SUB23 A":30.72,"SUB23 B":30.98,"SUB23 C":31.26,"JUN A":31.83,"JUN B":32.14,"JUN C":32.46,"JUV A":32.79,"JUV B":33.13,"JUV C":33.49,"PA-SUB23":31.54,"PA-JUN":32.62,"PA-JUV":33.87},"F|100 Bruços|P25":{"SEN-A":65.85,"SEN-B":66.38,"SEN-C":66.92,"SUB23 A":66.65,"SUB23 B":67.2,"SUB23 C":67.77,"JUN A":68.97,"JUN B":69.6,"JUN C":70.26,"JUV A":70.94,"JUV B":71.65,"JUV C":72.39,"PA-SUB23":68.36,"PA-JUN":70.6,"PA-JUV":73.16},"F|200 Bruços|P25":{"SEN-A":143.01,"SEN-B":144.17,"SEN-C":145.38,"SUB23 A":144.77,"SUB23 B":145.99,"SUB23 C":147.25,"JUN A":149.92,"JUN B":151.33,"JUN C":152.79,"JUV A":154.31,"JUV B":155.9,"JUV C":157.55,"PA-SUB23":148.56,"PA-JUN":153.54,"PA-JUV":159.27},"F|50 Mariposa|P25":{"SEN-A":26.36,"SEN-B":26.58,"SEN-C":26.82,"SUB23 A":26.7,"SUB23 B":26.94,"SUB23 C":27.18,"JUN A":27.7,"JUN B":27.98,"JUN C":28.27,"JUV A":28.57,"JUV B":28.88,"JUV C":29.21,"PA-SUB23":27.44,"PA-JUN":28.42,"PA-JUV":29.55},"F|100 Mariposa|P25":{"SEN-A":57.21,"SEN-B":57.67,"SEN-C":58.14,"SUB23 A":57.9,"SUB23 B":58.38,"SUB23 C":58.88,"JUN A":59.93,"JUN B":60.49,"JUN C":61.06,"JUV A":61.66,"JUV B":62.29,"JUV C":62.94,"PA-SUB23":59.4,"PA-JUN":61.36,"PA-JUV":63.61},"F|200 Mariposa|P25":{"SEN-A":128.15,"SEN-B":129.21,"SEN-C":130.32,"SUB23 A":129.76,"SUB23 B":130.88,"SUB23 C":132.05,"JUN A":134.51,"JUN B":135.81,"JUN C":137.16,"JUV A":138.56,"JUV B":140.03,"JUV C":141.56,"PA-SUB23":133.25,"PA-JUN":137.85,"PA-JUV":143.16},"F|100 Estilos|P25":{"SEN-A":58.82,"SEN-B":59.28,"SEN-C":59.76,"SUB23 A":59.52,"SUB23 B":60.0,"SUB23 C":60.51,"JUN A":61.56,"JUN B":62.12,"JUN C":62.69,"JUV A":63.29,"JUV B":63.91,"JUV C":64.56,"PA-SUB23":61.02,"PA-JUN":62.99,"PA-JUV":65.23},"F|200 Estilos|P25":{"SEN-A":129.01,"SEN-B":130.04,"SEN-C":131.12,"SUB23 A":130.58,"SUB23 B":131.66,"SUB23 C":132.79,"JUN A":135.16,"JUN B":136.42,"JUN C":137.72,"JUV A":139.07,"JUV B":140.47,"JUV C":141.94,"PA-SUB23":133.96,"PA-JUN":138.39,"PA-JUV":143.47},"F|400 Estilos|P25":{"SEN-A":275.56,"SEN-B":277.81,"SEN-C":280.14,"SUB23 A":278.96,"SUB23 B":281.33,"SUB23 C":283.78,"JUN A":288.94,"JUN B":291.67,"JUN C":294.5,"JUV A":297.44,"JUV B":300.51,"JUV C":303.71,"PA-SUB23":286.31,"PA-JUN":295.96,"PA-JUV":307.05}},"src":"TABELA MÍNIMOS 25-26.xlsx (Drive)"}},"asof":"2026-12-01"}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const T = t => { if (t == null) return '—'; const m = Math.floor(t / 60), s = t - m * 60, ss = s.toFixed(2).replace('.', ','); return m ? m + ':' + (s < 10 ? '0' : '') + ss : ss; };
+const Dt = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '—';
+const P1 = x => x.toFixed(1).replace('.', ',') + '%';
+const STROKES = ['Livres', 'Costas', 'Bruços', 'Mariposa', 'Estilos'];
+const ord = k => { const [ev, pool] = k.split('|'); const [d, s] = ev.split(' '); return STROKES.indexOf(s) * 1e5 + (+d) * 10 + (pool === 'P50' ? 0 : 1); };
+const PL = { P50: 'longa', P25: 'curta' };
+const ASOF = D.asof;
+const yAgo = ASOF.replace(/^\d{4}/, y => String(+y - 1));
+const PERIODS = [
+  { id: 'all', l: 'Todo o histórico', a: '0000-00-00', b: '9999-12-31' },
+  { id: 'la28', l: 'Ciclo olímpico LA28 (desde set. 2024)', a: '2024-09-01', b: '2028-08-31' },
+  { id: 's2627', l: 'Época 2026/27', a: '2026-09-01', b: '2027-08-31' },
+  { id: 's2526', l: 'Época 2025/26', a: '2025-09-01', b: '2026-08-31' },
+  { id: 's2425', l: 'Época 2024/25', a: '2024-09-01', b: '2025-08-31' },
+  { id: '12m', l: 'Últimos 12 meses', a: yAgo, b: ASOF }];
+const STDS = [{ id: 'bud', l: 'Mundial Budapeste 2027 (A e B)' }, { id: 'fpn:SEN', l: 'FPN 2025/26 · Sénior' }, { id: 'fpn:SUB23', l: 'FPN 2025/26 · Sub-23' }, { id: 'fpn:JUN', l: 'FPN 2025/26 · Júnior' }];
+const BUD = D.std.bud, FPN = D.std.fpn;
 
+let S = { ai: 0, style: 'all', pool: 'P50', per: 'all', std: 'bud', sel: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem('fpnRP') || '{}')); } catch (e) { }
+if (!D.athletes[S.ai]) S.ai = 0;
+const keep = () => { try { localStorage.setItem('fpnRP', JSON.stringify(S)); } catch (e) { } };
+
+/* ---- preparação dos dados de um nadador: um índice por prova|piscina ---- */
+function prep(a) {
+  const idx = {};
+  const slot = k => idx[k] || (idx[k] = { key: k, ev: k.split('|')[0], pool: k.split('|')[1], pb: null, marks: [] });
+  for (const p of a.pb) { const s = slot(p.event + '|' + p.pool); if (!s.pb || p.time < s.pb.time) s.pb = p; }
+  for (const w of a.sw) slot(w.ev + '|' + w.pool).marks.push({ d: w.d, t: w.t, ph: w.ph, pl: w.pl, rp: w.rp, comp: w.comp, city: w.city, ctry: w.ctry, src: 'res' });
+  for (const s of Object.values(idx)) {
+    if (s.pb && s.pb.date && !s.marks.some(m => m.d === s.pb.date && Math.abs(m.t - s.pb.time) < .005))
+      s.marks.push({ d: s.pb.date, t: s.pb.time, comp: s.pb.meet, city: s.pb.city, src: 'pb' });
+    s.marks.sort((x, y) => (x.d || '').localeCompare(y.d || '') || y.t - x.t);
+    // o RP de entrada registado em cada resultado é a referência anterior (marcas de provas nacionais que não estão aqui)
+    let best = Infinity; for (const m of s.marks) { if (m.rp) best = Math.min(best, m.rp); m.nb = m.t < best - .005; if (m.nb) best = m.t; m.run = best; }
+    // melhor marca de cada competição (eliminatórias e finais juntas)
+    const by = {}; for (const m of s.marks) { const k = (m.comp || '') + '|' + (m.src === 'pb' ? m.d : ''); if (!by[k] || m.t < by[k].t) by[k] = m; }
+    for (const m of s.marks) m.top = by[(m.comp || '') + '|' + (m.src === 'pb' ? m.d : '')] === m;
+  }
+  return idx;
+}
+const AX = D.athletes.map(a => Object.assign({}, a, { idx: prep(a) }));
+const age = a => a.birth ? 2026 - +a.birth.slice(0, 4) : null;
+
+/* ---- filtros ---- */
+const per = () => PERIODS.find(p => p.id === S.per) || PERIODS[0];
+const inPer = d => d && d >= per().a && d <= per().b;
+const inStyle = ev => S.style === 'all' || ev.endsWith(' ' + S.style);
+const inPool = p => S.pool === 'both' || p === S.pool;
+function slots(a) { return Object.values(a.idx).filter(s => inStyle(s.ev) && inPool(s.pool)).sort((x, y) => ord(x.key) - ord(y.key)); }
+function bestIn(s, a0, b0) { let b = null; for (const m of s.marks) if (m.d && m.d >= a0 && m.d <= b0 && (!b || m.t < b.t)) b = m; return b; }
+const bestPer = s => S.per === 'all' ? (s.pb ? { d: s.pb.date, t: s.pb.time, comp: s.pb.meet, city: s.pb.city, src: 'pb' } : bestIn(s, '0', '9')) : bestIn(s, per().a, per().b);
+
+/* ---- cruzamento com os mínimos ---- */
+function stdOf(a, s) {
+  if (S.std === 'bud') {
+    if (s.pool !== 'P50') return { na: 'Só piscina longa' };
+    const ref = BUD.t[a.sex + '|' + s.ev + '|P50']; if (!ref) return { na: 'Sem mínimo' };
+    const b = bestIn(s, BUD.window[0], BUD.window[1]);
+    const lv = [{ n: 'A', t: ref.A }, { n: 'B', t: ref.B }];
+    if (!b) return { lv, none: true, note: 'Sem marcas no período de qualificação' };
+    const got = lv.find(l => b.t <= l.t + 1e-9);
+    return { lv, b, got: got ? got.n : null, gap: got ? null : b.t - ref.B, gapA: b.t - ref.A };
+  }
+  const grp = S.std.split(':')[1], names = FPN.levels[grp], ref = FPN.t[a.sex + '|' + s.ev + '|' + s.pool];
+  if (!ref) return { na: 'Sem mínimo' };
+  const lv = names.map(n => ({ n, t: ref[n] })).filter(l => l.t);
+  const b = bestPer(s);
+  if (!b) return { lv, none: true, note: 'Sem marcas no período' };
+  const got = lv.find(l => b.t <= l.t + 1e-9);
+  const last = lv[lv.length - 1];
+  return { lv, b, got: got ? got.n : null, gap: got ? null : b.t - last.t, gapA: b.t - lv[0].t };
+}
+const rnOf = (a, s) => D.rn[a.sex + '|' + s.ev + '|' + s.pool];
+function stdTag(st) {
+  if (st.na) return '';
+  if (st.none) return '<span class="tag gap">' + (S.std === 'bud' ? 'sem marca no período de qualificação' : 'sem marca no período') + '</span>';
+  if (st.got) return '<span class="tag ' + (st.got === st.lv[0].n ? 'a' : 'b') + '">Mínimo ' + esc(st.got) + '</span>';
+  return '<span class="tag gap">a ' + st.gap.toFixed(2).replace('.', ',') + ' s do ' + esc(st.lv[st.lv.length - 1].n) + '</span>';
+}
+
+/* ---- cores a partir do tema (resolve light-dark) ---- */
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const col = v => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
+const alpha = (c, a) => c.replace(/^rgb\(([^)]+)\)$/, 'rgba($1,' + a + ')');
+
+/* ---- interface ---- */
+function controls() {
+  $('#ath').innerHTML = AX.map((a, i) => '<option value="' + i + '">' + esc(a.n) + '</option>').join('');
+  $('#ath').value = S.ai;
+  $('#fStyle').innerHTML = [['all', 'Todos']].concat(STROKES.map(s => [s, s])).map(([v, l]) => '<button class="chip" data-style="' + esc(v) + '" aria-pressed="' + (S.style === v) + '">' + esc(l) + '</button>').join('');
+  $('#fPool').innerHTML = [['P50', 'Longa (50 m)'], ['P25', 'Curta (25 m)'], ['both', 'Ambas']].map(([v, l]) => '<button class="chip" data-pool="' + v + '" aria-pressed="' + (S.pool === v) + '">' + l + '</button>').join('');
+  $('#fPer').innerHTML = PERIODS.map(p => '<option value="' + p.id + '">' + esc(p.l) + '</option>').join(''); $('#fPer').value = S.per;
+  $('#fStd').innerHTML = STDS.map(p => '<option value="' + p.id + '">' + esc(p.l) + '</option>').join(''); $('#fStd').value = S.std;
+}
+function header(a, list) {
+  $('#name').textContent = a.n;
+  const days = Math.round((Date.parse(ASOF) - Date.parse(a.fetched.slice(0, 10))) / 864e5);
+  $('#src').innerHTML = 'RP do SwimRankings lidos a <b>' + Dt(a.fetched.slice(0, 10)) + '</b>' + (days > 30 ? ' <span class="old">· há ' + days + ' dias</span>' : '');
+  const withPts = list.filter(s => s.pb && s.pb.points);
+  const strong = withPts.sort((x, y) => y.pb.points - x.pb.points)[0];
+  const sts = list.map(s => stdOf(a, s)).filter(x => !x.na && !x.none);
+  const nA = sts.filter(x => x.got && x.got === x.lv[0].n).length, nB = sts.filter(x => x.got && x.got !== x.lv[0].n).length;
+  const near = sts.filter(x => !x.got && x.gap != null && x.gap / x.b.t <= .01).length;
+  const stdL = S.std === 'bud' ? 'Budapeste 2027' : STDS.find(x => x.id === S.std).l;
+  const lvl = sts[0] ? sts[0].lv : [{ n: 'A' }, { n: 'B' }];
+  $('#finding').innerHTML = (strong ? 'Prova mais forte: <b>' + esc(strong.ev) + ' em piscina ' + PL[strong.pool] + '</b>, ' + strong.pb.points + ' pontos (' + T(strong.pb.time) + '). ' : '') +
+    (nA || nB ? '<b>' + (nA + nB) + ' mínimo' + (nA + nB > 1 ? 's' : '') + '</b> alcançado' + (nA + nB > 1 ? 's' : '') + ' (' + esc(stdL) + ')' + (near ? ' e ' + near + ' a menos de 1%.' : '.') : near ? 'Nenhum mínimo (' + esc(stdL) + ') ainda, mas ' + near + ' a menos de 1%.' : 'Nenhum mínimo alcançado (' + esc(stdL) + ') com estes filtros.');
+  const swimsP = AX[S.ai].sw.filter(w => inPer(w.d) && inStyle(w.ev) && inPool(w.pool));
+  const comps = new Set(swimsP.map(w => w.comp)).size;
+  const K = (l, v, s) => '<div class="k"><div class="l">' + esc(l) + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>';
+  $('#board').innerHTML = K('Recordes pessoais', list.filter(s => s.pb).length, 'provas com RP nos filtros') +
+    K('Prova mais forte', strong ? strong.pb.points + '<small style="font-size:.45em;font-stretch:90%"> pts</small>' : '—', strong ? esc(strong.ev + ' · ' + PL[strong.pool]) : '') +
+    K('Mínimo ' + lvl[0].n, nA, esc(stdL)) + K(lvl.length > 2 ? 'Mínimos ' + lvl.slice(1).map(l => l.n).join(' / ') : 'Mínimo ' + (lvl[1] ? lvl[1].n : 'B'), nB, near + ' a menos de 1%') +
+    K('Marcas no período', swimsP.length, comps + ' competições internacionais') +
+    K('Idade em 2026', age(a) || '—', esc((a.sex === 'F' ? 'Feminino' : 'Masculino') + (a.club ? ' · ' + a.club : '')));
+}
+function spark(s) {
+  const ms = s.marks.filter(m => inPer(m.d)); if (ms.length < 2) return '<svg viewBox="0 0 200 34" aria-hidden="true"></svg>';
+  const ts = ms.map(m => m.t), lo = Math.min(...ts), hi = Math.max(...ts), r = hi - lo || 1;
+  const pts = ms.map((m, i) => [4 + i * 192 / (ms.length - 1), 4 + (m.t - lo) / r * 26]);
+  const best = pts[ts.indexOf(lo)];
+  return '<svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--blue)" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '"/><circle cx="' + best[0].toFixed(1) + '" cy="' + best[1].toFixed(1) + '" r="3.2" fill="var(--gold)" stroke="var(--navy)" stroke-width="1"/></svg>';
+}
+function cards(a, list) {
+  $('#nCards').textContent = list.length + ' prova' + (list.length !== 1 ? 's' : '') + ' · ' + per().l.toLowerCase();
+  $('#cards').innerHTML = list.map(s => {
+    const b = bestPer(s), st = stdOf(a, s), rn = rnOf(a, s), isRN = rn && s.pb && s.pb.time <= rn[0] + .005;
+    const pts = s.pb && s.pb.points;
+    const meta = b ? (b.src === 'pb' || (s.pb && Math.abs(b.t - s.pb.time) < .005) ? 'RP · ' + Dt(b.d) + ' · ' + esc(b.city || '') + (b.comp ? ', ' + esc(b.comp) : '') : 'Melhor no período · ' + Dt(b.d) + ' · ' + esc(b.comp || '') + (s.pb ? '<br>RP ' + T(s.pb.time) + ' (' + Dt(s.pb.date) + ')' : '')) : (s.pb ? 'Sem marcas no período · RP ' + T(s.pb.time) + ' (' + Dt(s.pb.date) + ')' : 'Sem marcas no período');
+    return '<button class="card' + (b ? '' : ' dim') + '" data-key="' + esc(s.key) + '" aria-pressed="' + (S.sel === s.key) + '">' +
+      '<span class="h"><span class="ev">' + esc(s.ev) + '</span><span class="tag pool">' + PL[s.pool] + '</span></span>' +
+      '<span class="t">' + (b ? T(b.t) : '—') + '</span>' +
+      (pts ? '<span class="meter" title="' + pts + ' pontos"><i style="width:' + Math.min(100, pts / 10) + '%"></i></span><span class="m">' + pts + ' pontos no RP' + (rn ? ' · ' + P1(rn[0] / s.pb.time * 100) + ' do RN' : '') + '</span>' : '') +
+      spark(s) + '<span class="m">' + meta + '</span>' +
+      '<span class="tags">' + stdTag(st) + (isRN ? '<span class="tag rn">Recordista nacional</span>' : '') + '</span></button>';
+  }).join('') || '<p class="note">Sem provas com estes filtros. Experimente «Todos» os estilos ou «Ambas» as piscinas.</p>';
+}
+function table(a, list) {
+  const stdL = S.std === 'bud' ? 'Budapeste 2027: período de qualificação ' + Dt(BUD.window[0]) + ' a ' + Dt(BUD.window[1]) + ', piscina longa' : 'Mínimos FPN 2025/26, comparados com a melhor marca do período escolhido';
+  $('#stdNote').textContent = stdL;
+  const rows = list.map(s => {
+    const st = stdOf(a, s), rn = rnOf(a, s), b = st.b || bestPer(s);
+    const lv = st.lv ? st.lv.map(l => l.n + ' ' + T(l.t)).join(' · ') : '';
+    const state = st.na ? '<span class="note">' + esc(st.na) + '</span>' : st.none ? '<span class="note">' + esc(st.note) + '</span>' : st.got ? '<b class="pos">Mínimo ' + esc(st.got) + '</b>' : '<span class="neg">' + '+' + st.gap.toFixed(2).replace('.', ',') + ' s (' + P1(st.gap / st.b.t * 100) + ')</span>';
+    return '<tr><td>' + esc(s.ev) + '</td><td>' + PL[s.pool] + '</td><td class="n"><b>' + (b ? T(b.t) : '—') + '</b></td><td>' + (b ? Dt(b.d) : '') + '</td><td class="n">' + (s.pb && s.pb.points || '') + '</td><td>' + esc(lv) + '</td><td>' + state + '</td><td class="n">' + (rn ? T(rn[0]) : '') + '</td><td class="n">' + (rn && b ? P1(rn[0] / b.t * 100) : '') + '</td></tr>';
+  }).join('');
+  $('#tStd').innerHTML = '<thead><tr><th>Prova</th><th>Piscina</th><th class="n">Melhor marca</th><th>Data</th><th class="n">Pontos RP</th><th>Mínimos</th><th>Estado</th><th class="n">RN absoluto</th><th class="n">% RN</th></tr></thead><tbody>' + rows + '</tbody>';
+}
+
+/* ---- gráficos ---- */
+let chP = null, chR = null;
+const seasons = {
+  id: 'seasons', beforeDatasetsDraw(c) {
+    const x = c.scales.x, area = c.chartArea, g = c.ctx; if (!x) return;
+    const y0 = new Date(x.min).getFullYear() - 1, y1 = new Date(x.max).getFullYear() + 1;
+    g.save(); g.font = '600 11px Archivo, Arial'; g.textBaseline = 'top';
+    for (let y = y0, i = 0; y <= y1; y++, i++) {
+      const a0 = Math.max(x.min, Date.UTC(y, 8, 1)), b0 = Math.min(x.max, Date.UTC(y + 1, 7, 31)); if (b0 <= a0) continue;
+      const l = x.getPixelForValue(a0), r = x.getPixelForValue(b0);
+      if (y % 2) { g.fillStyle = alpha(col('--blue'), .06); g.fillRect(l, area.top, r - l, area.bottom - area.top); }
+      if (r - l > 44) { g.fillStyle = col('--mut'); g.fillText('Época ' + String(y).slice(2) + '/' + String(y + 1).slice(2), l + 6, area.top + 4); }
+    }
+    g.restore();
+  }
+};
+function selDefault(a, list) {
+  if (S.sel && list.some(s => s.key === S.sel)) return S.sel;
+  const ranked = list.filter(s => s.marks.length).sort((x, y) => (y.pb && y.pb.points || 0) - (x.pb && x.pb.points || 0) || y.marks.length - x.marks.length);
+  return ranked[0] ? ranked[0].key : null;
+}
+function detail(m, s) {
+  if (!m) { $('#detail').innerHTML = '<div class="wide note" style="margin:0">Passe o cursor sobre um ponto para ver a competição; clique para fixar aqui a ficha da marca.</div>'; return; }
+  const pct = m.rp ? P1(m.rp / m.t * 100) : null;
+  const F = (l, v) => '<div><div class="dl">' + l + '</div><div class="dv">' + v + '</div></div>';
+  $('#detail').innerHTML = '<div class="wide"><div class="dl">Competição</div><div class="dv">' + esc(m.comp || '—') + (m.city ? ' · ' + esc(m.city) : '') + '</div></div>' +
+    F('Data', Dt(m.d)) + F('Tempo', '<b>' + T(m.t) + '</b>' + (m.nb ? ' <span class="tag rn">novo RP</span>' : '')) + F('Fase', esc(m.ph || (m.src === 'pb' ? 'RP do SwimRankings' : '—'))) + F('Lugar', m.pl ? m.pl + '.º' : '—') +
+    F('RP de entrada', m.rp ? T(m.rp) + ' · ' + pct : '—') + F('RP depois da prova', T(m.run));
+}
+function progression(a, list) {
+  const k = S.sel = selDefault(a, list);
+  $('#evSel').innerHTML = list.filter(s => s.marks.length).map(s => '<option value="' + esc(s.key) + '">' + esc(s.ev + ' · ' + PL[s.pool]) + '</option>').join('');
+  if (k) $('#evSel').value = k;
+  const s = k ? a.idx[k] : null;
+  $('#hProg').textContent = s ? 'Evolução · ' + s.ev + ' em piscina ' + PL[s.pool] : 'Evolução';
+  if (chP) { chP.destroy(); chP = null; }
+  const ms = s ? s.marks.filter(m => inPer(m.d)) : [];
+  if (!ms.length) { $('#lgProg').innerHTML = ''; detail(null); const g = $('#cProg').getContext('2d'); g.clearRect(0, 0, 9999, 9999); $('#detail').innerHTML = '<div class="wide note">Sem marcas desta prova no período escolhido. Alargue o período ou escolha outra prova.</div>'; return; }
+  const X = m => Date.parse(m.d);
+  const xs = ms.map(X), xmin = Math.min(...xs) - 20 * 864e5, xmax = Math.max(...xs) + 20 * 864e5;
+  const ink = col('--ink'), blue = col('--blue'), gold = col('--gold'), mut = col('--mut'), line = col('--line'), navy = col('--navy');
+  const ds = [
+    { label: 'Melhor marca da competição', data: ms.filter(m => m.top).map(m => ({ x: X(m), y: m.t, m })), borderColor: blue, backgroundColor: blue, tension: .4, cubicInterpolationMode: 'monotone', pointRadius: 3.5, pointHoverRadius: 7, borderWidth: 2.2 },
+    { label: 'Outras provas da competição', type: 'scatter', data: ms.filter(m => !m.top).map(m => ({ x: X(m), y: m.t, m })), backgroundColor: 'transparent', borderColor: alpha(blue, .7), borderWidth: 1.3, pointRadius: 3.2, pointHoverRadius: 6 },
+    { label: 'Evolução do RP', data: ms.map(m => ({ x: X(m), y: m.run, m })).concat([{ x: xmax, y: ms[ms.length - 1].run }]), stepped: 'after', borderColor: ink, borderWidth: 1.5, pointRadius: 0, borderDash: [], fill: false },
+    { label: 'Novo RP', type: 'scatter', data: ms.filter(m => m.nb).map(m => ({ x: X(m), y: m.t, m })), backgroundColor: gold, borderColor: navy, borderWidth: 1.5, pointRadius: 6, pointHoverRadius: 8 }];
+  const st = stdOf(a, s), lg = [['Melhor marca de cada competição', blue, ''], ['Eliminatórias e outras provas', blue, 'ring'], ['Evolução do RP', ink, ''], ['Novo RP (pico de forma)', gold, 'dot']];
+  if (st.lv) st.lv.forEach((l, i) => { const c = i === 0 ? col('--ok') : i === 1 ? blue : mut; ds.push({ label: 'Mínimo ' + l.n, data: [{ x: xmin, y: l.t }, { x: xmax, y: l.t }], borderColor: c, borderDash: [6, 4], borderWidth: 1.4, pointRadius: 0 }); lg.push(['Mínimo ' + l.n + ' ' + T(l.t), c, 'dash']); });
+  const rn = rnOf(a, s); if (rn) { ds.push({ label: 'Recorde nacional', data: [{ x: xmin, y: rn[0] }, { x: xmax, y: rn[0] }], borderColor: col('--goldt'), borderDash: [2, 3], borderWidth: 1.6, pointRadius: 0 }); lg.push(['Recorde nacional ' + T(rn[0]), col('--goldt'), 'dash']); }
+  $('#lgProg').innerHTML = lg.map(([l, c, k]) => '<span><i class="' + (k === 'dash' ? 'dash' : '') + '" style="' + (k === 'dash' ? 'color:' + c : k === 'dot' ? 'width:10px;height:10px;border-radius:50%;background:' + c : k === 'ring' ? 'width:9px;height:9px;border-radius:50%;border:1.5px solid ' + c : 'background:' + c) + '"></i>' + esc(l) + '</span>').join('');
+  const all = ds.flatMap(d => d.data.map(p => p.y)), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * .12 || .5;
+  chP = new Chart($('#cProg'), {
+    type: 'line', data: { datasets: ds }, plugins: [seasons],
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, parsing: false, normalized: true,
+      interaction: { mode: 'nearest', intersect: true },
+      scales: {
+        x: { type: 'linear', min: xmin, max: xmax, grid: { color: line }, ticks: { color: mut, maxRotation: 0, autoSkipPadding: 18, callback: v => { const d = new Date(v); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2); } } },
+        y: { reverse: true, suggestedMin: lo - pad, suggestedMax: hi + pad, grace: '4%', grid: { color: line }, title: { display: true, text: 'Tempo (melhor para cima)', color: mut }, ticks: { color: mut, callback: v => T(v) } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          filter: i => i.raw && i.raw.m && i.dataset.label !== 'Evolução do RP', backgroundColor: navy, titleColor: '#fff', bodyColor: '#E7EEF6', padding: 10, displayColors: false,
+          callbacks: {
+            title: it => it[0] ? Dt(it[0].raw.m.d) + ' · ' + (it[0].raw.m.comp || '') : '',
+            label: it => { const m = it.raw.m; if (it.dataset.label === 'Evolução do RP') return 'RP nessa data: ' + T(m.run); return T(m.t) + (m.ph ? ' · ' + m.ph : '') + (m.pl ? ' · ' + m.pl + '.º lugar' : '') + (m.nb ? ' · novo RP' : ''); },
+            afterLabel: it => { const m = it.raw.m; return (m.rp ? 'RP de entrada ' + T(m.rp) + ' (' + P1(m.rp / m.t * 100) + ')\n' : '') + 'RP depois da prova ' + T(m.run); }
+          }
+        }
+      },
+      onClick: (e, els) => { const el = els.find(x => chP.data.datasets[x.datasetIndex].data[x.index].m); if (el) detail(chP.data.datasets[el.datasetIndex].data[el.index].m, s); }
+    }
+  });
+  detail(null);
+}
+function radar(a, list) {
+  if (chR) { chR.destroy(); chR = null; }
+  const evs = [...new Set(list.filter(s => s.pb && s.pb.points).map(s => s.ev))].sort((x, y) => ord(x + '|P50') - ord(y + '|P50'));
+  const pools = S.pool === 'both' ? ['P50', 'P25'] : [S.pool];
+  const val = (ev, p) => { const s = a.idx[ev + '|' + p]; return s && s.pb && s.pb.points || null; };
+  const vals = evs.flatMap(ev => pools.map(p => val(ev, p))).filter(Boolean);
+  const ranked = list.filter(s => s.pb && s.pb.points).sort((x, y) => y.pb.points - x.pb.points);
+  $('#top3').innerHTML = ranked.slice(0, 3).map((s, i) => '<li><span>' + (i === 0 ? '<b>' + esc(s.ev) + '</b>' : esc(s.ev)) + ' · ' + PL[s.pool] + '</span><span><b>' + s.pb.points + '</b> pts · ' + T(s.pb.time) + '</span></li>').join('');
+  if (evs.length < 3) { const g = $('#cRadar').getContext('2d'); g.clearRect(0, 0, 9999, 9999); $('#top3').insertAdjacentHTML('afterbegin', '<li class="note">São precisas pelo menos 3 provas com pontos para o gráfico de teia.</li>'); return; }
+  const lo = Math.max(0, Math.floor((Math.min(...vals) - 60) / 50) * 50), hi = Math.ceil((Math.max(...vals) + 20) / 50) * 50;
+  const top = ranked[0] && ranked[0].ev;
+  const navy = col('--ink'), blue = col('--blue'), mut = col('--mut'), line = col('--line'), goldt = col('--goldt');
+  chR = new Chart($('#cRadar'), {
+    type: 'radar',
+    data: { labels: evs, datasets: pools.map((p, i) => ({ label: 'Piscina ' + PL[p], data: evs.map(ev => val(ev, p)), spanGaps: true, borderColor: i ? blue : navy, backgroundColor: alpha(i ? blue : navy, .14), pointBackgroundColor: i ? blue : navy, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2 })) },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+      scales: { r: { min: lo, max: hi, angleLines: { color: line }, grid: { color: line }, ticks: { color: mut, backdropColor: 'transparent', stepSize: 100, font: { size: 10 } }, pointLabels: { color: c => c.label === top ? goldt : navy, font: c => ({ size: 12, weight: c.label === top ? '700' : '500' }) } } },
+      plugins: { legend: { display: pools.length > 1, position: 'bottom', labels: { color: mut, boxWidth: 12 } }, tooltip: { callbacks: { label: it => it.dataset.label + ': ' + it.raw + ' pontos' } } },
+      onClick: (e, els) => { if (els[0]) { const ev = evs[els[0].index], p = pools[els[0].datasetIndex]; S.sel = ev + '|' + p; keep(); render(); } }
+    }
+  });
+}
+function footer(a) {
+  $('#foot').innerHTML = '<p><b>Fontes.</b> Recordes pessoais e pontos: SwimRankings, lidos pela aplicação a ' + Dt(a.fetched.slice(0, 10)) + '. Marcas de competição: resultados internacionais registados na aplicação FPN Resultados Internacionais. Mínimos: ' + esc(BUD.src) + ' e ' + esc(FPN.src) + '. Recordes nacionais: tabela em vigor carregada na aplicação.</p>' +
+    '<p>Protótipo com uma cópia dos dados de ' + Dt(ASOF) + '. Na aplicação, a atualização dos RP e a abertura de cada competição a partir do gráfico funcionam a partir deste ecrã.</p>';
+}
+function render() {
+  const a = AX[S.ai], list = slots(a);
+  $$('[data-style]').forEach(b => b.setAttribute('aria-pressed', b.dataset.style === S.style));
+  $$('[data-pool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pool === S.pool));
+  header(a, list); progression(a, list); radar(a, list); cards(a, list); table(a, list); footer(a);
+}
+function $$(s) { return [...document.querySelectorAll(s)]; }
+
+controls();
+if (window.Chart) { Chart.defaults.font.family = "Archivo, 'Segoe UI', Arial, sans-serif"; Chart.defaults.font.size = 12; }
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-style]'); if (st) { S.style = st.dataset.style; keep(); render(); return; }
+  const po = e.target.closest('[data-pool]'); if (po) { S.pool = po.dataset.pool; keep(); render(); return; }
+  const cd = e.target.closest('.card'); if (cd) { S.sel = cd.dataset.key; keep(); render(); const f = $('#cProg').getBoundingClientRect(); if (f.top < 0 || f.top > innerHeight * .6) $('#hProg').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+});
+$('#ath').addEventListener('change', e => { S.ai = +e.target.value; S.sel = null; keep(); render(); });
+$('#fPer').addEventListener('change', e => { S.per = e.target.value; keep(); render(); });
+$('#fStd').addEventListener('change', e => { S.std = e.target.value; keep(); render(); });
+$('#evSel').addEventListener('change', e => { S.sel = e.target.value; keep(); render(); });
+const themeObs = new MutationObserver(() => render()); themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+if (window.Chart) render(); else { $('#finding').textContent = 'Não foi possível carregar a biblioteca de gráficos. Verifique a ligação à internet.'; }
+}
+</script>
 </body>
 </html>
